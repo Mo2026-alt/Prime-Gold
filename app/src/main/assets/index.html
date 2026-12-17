@@ -54,6 +54,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 <main class="app" id="views">
 <style>
 .hero{text-align:center;color:#fff;border-radius:18px;padding:22px 16px 20px;background:radial-gradient(circle at 50% 45%,#0f3a66 0,#082240 50%,#030c1a 100%);cursor:pointer;border:1px solid #e8a317;box-shadow:0 6px 18px rgba(8,24,39,.25)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,20,34,.62),rgba(6,20,34,.84)),url(bg_all.jpg) 30% center/cover no-repeat,#071624}
+body{background:#071624!important;background-image:none!important}
+.view>h1,.view>h2,.view>p,.view>.muted,.adminlink{color:#e8f0f5}
+.top{background:rgba(8,24,39,.88);backdrop-filter:blur(6px)}
+.nav{background:rgba(255,255,255,.96)}
+.card,.act{background:rgba(255,255,255,.96)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .act{background:rgba(18,41,58,.94)}}
 .hero{position:relative;overflow:hidden;min-height:270px;display:flex;align-items:center;justify-content:center}
 .hero .heroIn{width:100%}
 .hero #netBg{opacity:1}
