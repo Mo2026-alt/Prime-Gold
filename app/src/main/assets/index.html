@@ -244,8 +244,8 @@ const DEFAULTS={
   pay:[{nAr:"نقداً عند الموزع",nEn:"Cash with your reseller",dAr:"ادفع للموزع في منطقتك واحتفظ بالإيصال.",dEn:"Pay your area reseller and keep the receipt."}],
   status:"ok",
   statusMsg:{ar:"لا توجد أعطال معلنة حالياً.",en:"No known faults right now."},
-  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:5,
-  resellers:[{pAr:"حسن زين الدين",pEn:"Hassan Zein El Din",nAr:"الكرك، حوش الأمراء، زحلة، الفرزل، أبلح",nEn:"Karak, Hoch El Oumara, Zahle, Ferzol, Ablah",phone:"+96171637911"},{pAr:"حسان صبرا",pEn:"Hassan Sabra",nAr:"تمنين التحتا، تمنين الفوقا",nEn:"Temnine El Tahta, Temnine El Fawqa",phone:"+9613830795"},{pAr:"محمد الساحلي",pEn:"Mohammad El Sahli",nAr:"عين كفرزبد، قوسايا، كفرزبد، تربل",nEn:"Ain Kfarzabad, Qousaya, Kfarzabad, Terbol",phone:"+96181083496"},{pAr:"علي طليس",pEn:"Ali Tleis",nAr:"علي النهري، حارة الفاكهاني",nEn:"Ali El Nahri, Haret El Fakhani",phone:"+96170773237"}],
+  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:6,
+  resellers:[{id:"hassan",pAr:"حسن زين الدين",pEn:"Hassan Zein El Din",nAr:"الكرك، حوش الأمراء، زحلة، الفرزل، أبلح",nEn:"Karak, Hoch El Oumara, Zahle, Ferzol, Ablah",phone:"+96171637911"},{id:"sabra",pAr:"حسان صبرا",pEn:"Hassan Sabra",nAr:"تمنين التحتا، تمنين الفوقا",nEn:"Temnine El Tahta, Temnine El Fawqa",phone:"+9613830795"},{id:"sahli",pAr:"محمد الساحلي",pEn:"Mohammad El Sahli",nAr:"عين كفرزبد، قوسايا، كفرزبد، تربل",nEn:"Ain Kfarzabad, Qousaya, Kfarzabad, Terbol",phone:"+96181083496"},{id:"tleis",pAr:"علي طليس",pEn:"Ali Tleis",nAr:"علي النهري، حارة الفاكهاني",nEn:"Ali El Nahri, Haret El Fakhani",phone:"+96170773237"}],
   news:[]
 };
 const REMOTE_URL=""; // optional: https link to a settings .json so every customer gets your updates
@@ -292,7 +292,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const j=JSON.parse(store.get(KEY));return j&&typeof j==="object"?Object.assign(clone(DEFAULTS),j):clone(DEFAULTS)}catch(e){return clone(DEFAULTS)}})();
-if(S.pv!==5){S.plans=clone(DEFAULTS.plans);S.resellers=clone(DEFAULTS.resellers);S.office=DEFAULTS.office;S.manager=DEFAULTS.manager;S.pv=5;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
+if(S.pv!==6){S.plans=clone(DEFAULTS.plans);S.resellers=clone(DEFAULTS.resellers);S.office=DEFAULTS.office;S.manager=DEFAULTS.manager;S.pv=6;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
 let L=store.get("lang")||"ar",unlocked=false,lastMsg="";
 const save=()=>store.set(KEY,JSON.stringify(S));
 const nf=n=>Number(n||0).toLocaleString("en-US");
@@ -357,7 +357,7 @@ $("#lockBtn").onclick=()=>{unlocked=false;lockUI()};
 const fld=(sec,i,f,label,val,type)=>`<div class="field"><label>${label}</label><input type="${type||"text"}" ${type==="number"?'inputmode="decimal" step="any"':""} data-sec="${sec}" data-i="${i}" data-f="${f}" value="${esc(val)}"></div>`;
 function renderAdmin(){const t=T[L];
   $("#edPlans").innerHTML=S.plans.map((p,i)=>`<div class="ed"><div class="g">${fld("plans",i,"mbps",t.l_mbps,p.mbps,"number")}${fld("plans",i,"mbpsMax",L==="ar"?"أعلى سرعة (اختياري)":"Max speed (optional)",p.mbpsMax||0,"number")}${fld("plans",i,"gb",t.l_gb,p.gb,"number")}${fld("plans",i,"price",t.l_price,p.price,"number")}</div><div class="g">${fld("plans",i,"nEn",t.l_nen,p.nEn)}${fld("plans",i,"nAr",t.l_nar,p.nAr)}</div><label class="chkrow"><input type="checkbox" data-sec="plans" data-i="${i}" data-f="best" ${p.best?"checked":""}>${t.l_best}</label><button class="btn bad sm" type="button" data-del="plans" data-i="${i}">${t.del}</button></div>`).join("");
-  $("#edRes").innerHTML=S.resellers.map((r,i)=>`<div class="ed"><div class="g">${fld("resellers",i,"pAr",L==="ar"?"اسم الموزع بالعربية":"Reseller name (Arabic)",r.pAr)}${fld("resellers",i,"pEn",L==="ar"?"اسم الموزع بالإنجليزية":"Reseller name (English)",r.pEn)}${fld("resellers",i,"nAr",t.l_area,r.nAr)}${fld("resellers",i,"nEn",t.l_areaen,r.nEn)}${fld("resellers",i,"phone",t.l_phone,r.phone,"tel")}</div><button class="btn bad sm" type="button" data-del="resellers" data-i="${i}">${t.del}</button></div>`).join("");
+  $("#edRes").innerHTML=S.resellers.map((r,i)=>`<div class="ed"><div class="g">${fld("resellers",i,"id",L==="ar"?"المعرّف (حروف إنكليزية بدون فراغ)":"ID (English letters, no spaces)",r.id)}${fld("resellers",i,"pAr",L==="ar"?"اسم الموزع بالعربية":"Reseller name (Arabic)",r.pAr)}${fld("resellers",i,"pEn",L==="ar"?"اسم الموزع بالإنجليزية":"Reseller name (English)",r.pEn)}${fld("resellers",i,"nAr",t.l_area,r.nAr)}${fld("resellers",i,"nEn",t.l_areaen,r.nEn)}${fld("resellers",i,"phone",t.l_phone,r.phone,"tel")}</div><button class="btn bad sm" type="button" data-del="resellers" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edNews").innerHTML=S.news.map((n,i)=>`<div class="ed"><div class="g">${fld("news",i,"d",t.l_date,n.d)}${fld("news",i,"ar",t.l_ar,n.ar)}${fld("news",i,"en",t.l_en,n.en)}</div><button class="btn bad sm" type="button" data-del="news" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edContact").innerHTML=`<div class="g">${fld("root",0,"office",t.l_office,S.office,"tel")}${fld("root",0,"manager",t.l_mgr,S.manager,"tel")}${fld("root",0,"disc",L==="ar"?"خصم 3 أشهر (%)":"3-month discount (%)",S.disc,"number")}</div><div class="field"><label>${t.l_stat}</label><select data-sec="root" data-i="0" data-f="status">${["ok","warn","bad"].map((k,j)=>`<option value="${k}" ${S.status===k?"selected":""}>${t.st[j]}</option>`).join("")}</select></div><div class="g">${fld("root",0,"smAr",t.l_statmsg,(S.statusMsg||{}).ar)}${fld("root",0,"smEn",t.l_statmsgen,(S.statusMsg||{}).en)}</div>`;
   const out=clone(S);$("#bkText").value=JSON.stringify(out,null,1)}
@@ -370,7 +370,7 @@ $("#adminBox").addEventListener("change",e=>{if(e.target.dataset.sec)applyEdit(e
 $("#adminBox").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){S[d.dataset.del].splice(+d.dataset.i,1);save();renderPublic();renderAdmin()}});
 const today=()=>new Date().toISOString().slice(0,10);
 $("#addPlan").onclick=()=>{S.plans.push({mbps:0,gb:0,price:0,best:0,nAr:"",nEn:""});save();renderPublic();renderAdmin()};
-$("#addRes").onclick=()=>{S.resellers.push({pAr:"",pEn:"",nAr:"",nEn:"",phone:""});save();renderPublic();renderAdmin()};
+$("#addRes").onclick=()=>{S.resellers.push({id:"r"+Date.now().toString(36),pAr:"",pEn:"",nAr:"",nEn:"",phone:""});save();renderPublic();renderAdmin()};
 $("#addNews").onclick=()=>{S.news.unshift({d:today(),ar:"",en:""});save();renderPublic();renderAdmin()};
 $("#bkCopy").onclick=async()=>{const ok=await copyText($("#bkText").value);$("#bkMsg").style.color="var(--ok)";$("#bkMsg").textContent=ok?T[L].copied:""};
 $("#bkLoad").onclick=()=>{try{const j=JSON.parse($("#bkText").value);if(!Array.isArray(j.plans)||!Array.isArray(j.resellers))throw 0;S=Object.assign(clone(DEFAULTS),j);S.news=S.news||[];save();renderPublic();renderAdmin();$("#bkMsg").style.color="var(--ok)";$("#bkMsg").textContent=T[L].bk_ok}catch(e){$("#bkMsg").style.color="var(--bad)";$("#bkMsg").textContent=T[L].bk_err}};
@@ -441,13 +441,13 @@ ap();b.onclick=()=>{i=(i+1)%O.length;try{localStorage.setItem("pg_cards",O[i])}c
 .big{font-family:var(--fd);font-weight:700;font-size:3.2rem;line-height:1;color:var(--link);font-variant-numeric:tabular-nums;direction:ltr;text-align:center}
 .big small{font-size:1rem;color:var(--mute);font-weight:500}
 .meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8a317,#ffe08a);transition:width .3s}
-.tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles3 .act{align-items:center;text-align:center;padding:12px 6px}.tiles3 svg{width:28px;height:28px;fill:none;stroke:var(--link);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tiles3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tiles3 .act{align-items:center;text-align:center;padding:12px 4px;position:relative}.tiles3 b{font-size:.74rem!important}.bdg{position:absolute;top:4px;inset-inline-end:6px;background:#d93025;color:#fff;border-radius:99px;font-size:.68rem;padding:1px 6px;font-weight:700}.tiles3 svg{width:28px;height:28px;fill:none;stroke:var(--link);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 (function(){
 const tr=(a,e)=>L==="ar"?a:e;
 const main=document.getElementById("views");
-const IC={speed:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>'};
+const IC={alerts:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0"/>',speed:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>'};
 // views
 const v=document.createElement("div");v.innerHTML=`
 <section class="view" id="v-speed"><h1 id="spH" style="font-size:1.25rem"></h1><p class="muted" id="spS" style="margin:0"></p>
@@ -474,7 +474,7 @@ document.body.appendChild(fab);
 function plansOpts(){return S.plans.map((p,i)=>`<option value="${i}">${esc(planName(p))} — $${nf(p.price)}</option>`).join("")}
 function render(){
  const t=T[L];
- tiles.innerHTML=[["speed",tr("فحص السرعة","Speed test")],["pay",tr("تجديد ودفع","Renew & pay")],["share",tr("شارك التطبيق","Share app")]].map(([k,l])=>`<button class="act" type="button" ${k==="share"?'id="shareBtn"':`data-go="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><b style="font-size:.85rem">${l}</b></button>`).join("");
+ tiles.innerHTML=[["alerts",tr("التنبيهات","Alerts")],["speed",tr("فحص السرعة","Speed test")],["pay",tr("تجديد","Renew")],["share",tr("شارك","Share")]].map(([k,l])=>`<button class="act" type="button" ${k==="share"?'id="shareBtn"':`data-go="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><b>${l}</b>${k==="alerts"&&window.PGUNSEEN?`<span class="bdg">${window.PGUNSEEN}</span>`:""}</button>`).join("");
  document.getElementById("shareBtn").onclick=share;
  fab.href="https://wa.me/"+digits(S.office)+"?text="+encodeURIComponent(tr("مرحباً، لدي استفسار","Hello, I have a question"));
  // plans toggle
@@ -521,6 +521,57 @@ const _rp=renderPublic;renderPublic=function(){_rp();render()};
 render();
 // remote news/status (edit news.json on GitHub to publish news and outage alerts)
 fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(Array.isArray(j.news)){S.news=j.news}if(j.status){S.status=j.status;if(j.smAr!==undefined)S.smAr=j.smAr;if(j.smEn!==undefined)S.smEn=j.smEn}_rp()}).catch(()=>{});
+})();
+</script>
+
+<script>
+(function(){
+const tr=(a,e)=>L==="ar"?a:e,main=document.getElementById("views"),AL_URL="https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/alerts.json";
+let ALERTS=[];
+const myres=()=>store.get("myres")||"",staff=()=>store.get("staff")==="1",seen=()=>+(store.get("seenId")||0);
+const ok=a=>a.to==="all"||(a.to==="resellers"&&staff())||(myres()&&a.to===myres());
+const mine=()=>ALERTS.filter(ok).sort((a,b)=>b.id-a.id);
+function bridge(){try{window.AndroidApp&&AndroidApp.setPrefs(myres(),staff(),L)}catch(e){}}
+const v=document.createElement("section");v.className="view";v.id="v-alerts";v.innerHTML=`<h1 id="alH" style="font-size:1.25rem"></h1><p class="muted" id="alS" style="margin:0"></p>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="field"><label id="alRL" for="alRes"></label><select id="alRes"></select></div>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="alStaff"><span id="alSL"></span></label></div>
+<div id="alList" style="display:flex;flex-direction:column;gap:12px"></div>`;
+main.appendChild(v);ALL.push("alerts");
+// home reseller prompt
+const hp=document.createElement("div");hp.className="card";hp.id="hmRes";hp.style.display="none";hp.innerHTML=`<b id="hmRT"></b><div class="field" style="margin-top:8px"><select id="hmSel"></select></div>`;
+const home=document.getElementById("v-home");home.insertBefore(hp,document.getElementById("statusCard"));
+const typeIc={fault:"⚠️",offer:"🎁",info:"ℹ️"};
+function resOpts(){return `<option value="">${tr("— اختر —","— choose —")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${esc(nm(r,"p")||nm(r,"n"))} — ${esc(nm(r,"n"))}</option>`).join("")}
+function setRes(val){store.set("myres",val);bridge();draw();homeRender()}
+function homeRender(){hp.style.display=myres()?"none":"";hmRT.textContent=tr("اختر موزعك لتصلك تنبيهات منطقتك","Choose your reseller to get alerts for your area");hmSel.innerHTML=resOpts();hmSel.value=myres();
+ window.PGUNSEEN=mine().filter(a=>a.id>seen()).length;try{rerenderTiles()}catch(e){}}
+function draw(){alH.textContent=tr("التنبيهات","Alerts");alS.textContent=tr("أعطال وتحديثات وعروض من الشبكة وموزعك.","Faults, updates and offers from the network and your reseller.");
+ alRL.textContent=tr("موزعي","My reseller");alRes.innerHTML=resOpts();alRes.value=myres();alSL.textContent=tr("أنا موزع / من فريق الشبكة","I am a reseller / network staff");alStaff.checked=staff();
+ const l=mine();alList.innerHTML=l.length?l.map(a=>`<article class="card"><div class="muted" style="font-size:.8rem">${typeIc[a.type]||"ℹ️"} ${esc(a.t||"")}${a.to==="all"?"":" · "+(a.to==="resellers"?tr("للموزعين","Resellers"):tr("لمنطقتك","Your area"))}</div><p style="margin:6px 0 0">${esc(L==="en"&&a.en?a.en:(a.ar||a.en))}</p></article>`).join(""):`<p class="muted">${tr("لا توجد تنبيهات حالياً.","No alerts right now.")}</p>`}
+alRes.onchange=()=>setRes(alRes.value);hmSel.onchange=()=>setRes(hmSel.value);
+alStaff.onchange=()=>{store.set("staff",alStaff.checked?"1":"0");bridge();draw();homeRender()};
+function load(){return fetch(AL_URL+"?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{ALERTS=Array.isArray(j.alerts)?j.alerts:[];draw();homeRender()}).catch(()=>{})}
+function opened(){load().then(()=>{const m=Math.max(0,...mine().map(a=>a.id));if(m>seen()){store.set("seenId",String(m));try{window.AndroidApp&&AndroidApp.markSeen(m)}catch(e){}}homeRender()})}
+const _sh=show;show=function(x){_sh(x);if(x==="alerts")opened()};
+// tiles redraw hook (render() of features script rebuilds tiles)
+window.rerenderTiles=()=>{const b=document.getElementById("tiles3");if(!b)return;const k=b.querySelector('[data-go="alerts"]');if(!k)return;const o=k.querySelector(".bdg");if(o)o.remove();if(window.PGUNSEEN){const s=document.createElement("span");s.className="bdg";s.textContent=window.PGUNSEEN;k.appendChild(s)}};
+// admin composer
+const ac=document.createElement("div");ac.className="card sec";ac.innerHTML=`<h2 id="acH" style="font-size:1.05rem"></h2><p class="muted" id="acS" style="margin:0"></p>
+<div class="field"><label id="acTL"></label><select id="acTo"></select></div><div class="field"><label id="acYL"></label><select id="acTy"><option value="fault"></option><option value="offer"></option><option value="info"></option></select></div>
+<div class="field"><label id="acAL"></label><textarea id="acAr" rows="2"></textarea></div><div class="field"><label id="acEL"></label><textarea id="acEn" rows="2"></textarea></div>
+<button class="btn" type="button" id="acGo"></button><textarea class="code" id="acOut" readonly style="display:none"></textarea>
+<div class="row" id="acRow" style="display:none"><button class="btn alt" type="button" id="acCp"></button><a class="btn alt" target="_blank" rel="noopener" id="acGh" href="https://github.com/Mo2026-alt/Prime-Gold/edit/main/alerts.json"></a></div><p class="admin-msg" id="acMsg" style="color:var(--ok)"></p>`;
+const adm=document.getElementById("adminBox");adm.insertBefore(ac,adm.querySelector("#bkText").closest(".card"));
+function acLabels(){acH.textContent=tr("إنشاء تنبيه","Create an alert");acS.textContent=tr("اختر الجمهور واكتب النص، ثم الصق السطر الناتج في ملف alerts.json على GitHub.","Choose the audience and write the text, then paste the generated line into alerts.json on GitHub.");
+ acTL.textContent=tr("إلى","To");const tv=acTo.value;acTo.innerHTML=`<option value="all">${tr("كل الزبائن","All customers")}</option><option value="resellers">${tr("الموزعون فقط","Resellers only")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${tr("زبائن ","Customers of ")}${esc(nm(r,"p")||nm(r,"n"))}</option>`).join("");if(tv)acTo.value=tv;
+ acYL.textContent=tr("النوع","Type");[...acTy.options].forEach((o,i)=>o.textContent=[tr("عطل","Fault"),tr("عرض","Offer"),tr("معلومة","Info")][i]);
+ acAL.textContent=tr("النص بالعربية","Text in Arabic");acEL.textContent=tr("النص بالإنجليزية (اختياري)","Text in English (optional)");acGo.textContent=tr("إنشاء السطر","Generate line");acCp.textContent=tr("نسخ","Copy");acGh.textContent=tr("فتح الملف على GitHub","Open file on GitHub")}
+acGo.onclick=()=>{const id=Math.max(0,...ALERTS.map(a=>a.id))+1,d=new Date(),z=n=>String(n).padStart(2,"0"),t=d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes());
+ const o={id,to:acTo.value,type:acTy.value,t,ar:acAr.value.trim(),en:acEn.value.trim()};acOut.value=JSON.stringify(o)+",";acOut.style.display="";acRow.style.display="";acMsg.textContent=tr("انسخ السطر وأضفه داخل القوس [ ] في ملف alerts.json (بعد السطر الأخير مع فاصلة ثم احفظ).","Copy the line and add it inside the [ ] in alerts.json (after the last entry, keep the comma, then Commit).")};
+acCp.onclick=async()=>{const k=await copyText(acOut.value);acMsg.textContent=k?T[L].copied:""};
+const _rs=renderStatic;renderStatic=function(){_rs();draw();homeRender();acLabels();bridge()};
+const _rp=renderPublic;renderPublic=function(){_rp();homeRender()};
+draw();homeRender();acLabels();bridge();load();setInterval(load,300000);
 })();
 </script>
 </body>

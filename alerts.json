@@ -1,0 +1,5 @@
+{
+  "alerts": [
+    { "id": 1, "to": "all", "type": "info", "t": "2026-12-17 12:30", "ar": "مرحباً بكم في تطبيق برايم غولد للإنترنت.", "en": "Welcome to the Prime Gold for Internet app." }
+  ]
+}

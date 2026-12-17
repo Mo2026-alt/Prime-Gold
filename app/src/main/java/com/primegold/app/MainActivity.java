@@ -10,6 +10,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Build;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -39,6 +43,25 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setPrefs(String reseller, boolean staff, String lang) {
+                SharedPreferences.Editor e = getSharedPreferences("pg", Context.MODE_PRIVATE).edit();
+                e.putString("reseller", reseller == null ? "" : reseller);
+                e.putBoolean("staff", staff);
+                e.putString("lang", lang == null ? "ar" : lang);
+                e.apply();
+            }
+            @JavascriptInterface
+            public void markSeen(int id) {
+                SharedPreferences sp = getSharedPreferences("pg", Context.MODE_PRIVATE);
+                if (id > sp.getInt("last", 0)) sp.edit().putInt("last", id).apply();
+            }
+        }, "AndroidApp");
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+        AlertJob.schedule(this);
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
