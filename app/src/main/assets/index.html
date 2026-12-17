@@ -243,7 +243,7 @@ const DEFAULTS={
   office:"+96176312652", manager:"+96171637911",
   status:"ok",
   statusMsg:{ar:"لا توجد أعطال معلنة حالياً.",en:"No known faults right now."},
-  plans:[{mbps:8,gb:300,price:22,best:1,nAr:"",nEn:""}],
+  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:1,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:2,
   resellers:[
     {nAr:"البقاع: عبلا، كرك، فرزل، حوش عمارة",nEn:"Beqaa: Ablah, Karak, Ferzol, Hawsh Omara",phone:"+96181083496"},
     {nAr:"عين كفرزبد",nEn:"Ain Kfarzabad",phone:""}
@@ -294,13 +294,16 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const j=JSON.parse(store.get(KEY));return j&&typeof j==="object"?Object.assign(clone(DEFAULTS),j):clone(DEFAULTS)}catch(e){return clone(DEFAULTS)}})();
+if(S.pv!==2){S.plans=clone(DEFAULTS.plans);S.pv=2;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
 let L=store.get("lang")||"ar",unlocked=false,lastMsg="";
 const save=()=>store.set(KEY,JSON.stringify(S));
 const nf=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const digits=p=>String(p||"").replace(/[^\d]/g,"");
 const nm=(o,k)=>(L==="ar"?o[k+"Ar"]:o[k+"En"])||o[k+"En"]||o[k+"Ar"]||"";
-const planName=p=>nm(p,"n")||(T[L].upto+" "+nf(p.mbps)+" "+T[L].mbps);
+const spdTxt=p=>p.mbpsMax>p.mbps?nf(p.mbps)+"–"+nf(p.mbpsMax):nf(p.mbps);
+const qTxt=p=>p.gb>=1000&&p.gb%1000===0?(p.gb/1000)+" TB":nf(p.gb)+" "+T[L].gb;
+const planName=p=>nm(p,"n")||(T[L].upto+" "+spdTxt(p)+" "+T[L].mbps);
 function renderPublic(){
   const t=T[L];
   $("#brand").textContent=S.brand[L];$("#heroName").textContent=S.brand[L];$("#heroTag").textContent=L==="ar"?"أسرع إنترنت، أفضل خدمة":"Fast internet, great service";document.title=S.brand[L];
@@ -310,7 +313,7 @@ function renderPublic(){
   $("#contactBox").innerHTML=ct(t.office,S.office)+ct(t.manager,S.manager);
   $("#newsCard").style.display=S.news.length?"":"none";
   $("#newsList").innerHTML=S.news.map(n=>`<li><time>${esc(n.d)}</time><div>${esc(L==="ar"?n.ar||n.en:n.en||n.ar)}</div></li>`).join("");
-  $("#planList").innerHTML=S.plans.map(p=>`<article class="card plan${p.best?" best":""}"><div class="spd"><small>${t.upto}</small>${nf(p.mbps)}<small>${t.mbps}</small></div><div><h3>${esc(planName(p))}${p.best?`<span class="best-tag">${t.best}</span>`:""}</h3><div class="chips"><span class="tag num">${nf(p.gb)} ${t.gb}</span></div></div><div class="price"><span class="num">$${nf(p.price)}</span><small>${t.per}</small></div><a class="btn${p.best?"":" alt"}" target="_blank" rel="noopener" href="https://wa.me/${digits(S.office)}?text=${encodeURIComponent(t.subtxt+" "+planName(p)+" ($"+nf(p.price)+", "+nf(p.gb)+" "+t.gb+")")}">${t.sub}</a></article>`).join("");
+  $("#planList").innerHTML=S.plans.map(p=>`<article class="card plan${p.best?" best":""}"><div class="spd"><small>${p.mbpsMax>p.mbps?"&nbsp;":t.upto}</small>${spdTxt(p)}<small>${t.mbps}</small></div><div><h3>${esc(planName(p))}${p.best?`<span class="best-tag">${t.best}</span>`:""}</h3><div class="chips"><span class="tag num">${qTxt(p)}</span></div></div><div class="price"><span class="num">$${nf(p.price)}</span><small>${t.per}</small></div><a class="btn${p.best?"":" alt"}" target="_blank" rel="noopener" href="https://wa.me/${digits(S.office)}?text=${encodeURIComponent(t.subtxt+" "+planName(p)+" ($"+nf(p.price)+", "+qTxt(p)+")")}">${t.sub}</a></article>`).join("");
   $("#resList").innerHTML=S.resellers.map(r=>`<article class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:1.05rem">${esc(nm(r,"n"))}</h3>${r.phone?`<b class="num">${esc(r.phone)}</b><div class="row"><a class="btn sm" href="tel:${esc(r.phone)}">${t.call}</a><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/${digits(r.phone)}">${t.wa}</a></div>`:`<span class="muted">${t.soon}</span>`}</article>`).join("");
   $("#renewList").innerHTML=t.renew.map(x=>`<li>${x}</li>`).join("");
   const toSel=$("#tkTo"),k1=toSel.selectedIndex,tSel=$("#tkType"),k2=tSel.selectedIndex;
@@ -354,7 +357,7 @@ $("#pgPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("#pinBtn").click
 $("#lockBtn").onclick=()=>{unlocked=false;lockUI()};
 const fld=(sec,i,f,label,val,type)=>`<div class="field"><label>${label}</label><input type="${type||"text"}" ${type==="number"?'inputmode="decimal" step="any"':""} data-sec="${sec}" data-i="${i}" data-f="${f}" value="${esc(val)}"></div>`;
 function renderAdmin(){const t=T[L];
-  $("#edPlans").innerHTML=S.plans.map((p,i)=>`<div class="ed"><div class="g">${fld("plans",i,"mbps",t.l_mbps,p.mbps,"number")}${fld("plans",i,"gb",t.l_gb,p.gb,"number")}${fld("plans",i,"price",t.l_price,p.price,"number")}</div><div class="g">${fld("plans",i,"nEn",t.l_nen,p.nEn)}${fld("plans",i,"nAr",t.l_nar,p.nAr)}</div><label class="chkrow"><input type="checkbox" data-sec="plans" data-i="${i}" data-f="best" ${p.best?"checked":""}>${t.l_best}</label><button class="btn bad sm" type="button" data-del="plans" data-i="${i}">${t.del}</button></div>`).join("");
+  $("#edPlans").innerHTML=S.plans.map((p,i)=>`<div class="ed"><div class="g">${fld("plans",i,"mbps",t.l_mbps,p.mbps,"number")}${fld("plans",i,"mbpsMax",L==="ar"?"أعلى سرعة (اختياري)":"Max speed (optional)",p.mbpsMax||0,"number")}${fld("plans",i,"gb",t.l_gb,p.gb,"number")}${fld("plans",i,"price",t.l_price,p.price,"number")}</div><div class="g">${fld("plans",i,"nEn",t.l_nen,p.nEn)}${fld("plans",i,"nAr",t.l_nar,p.nAr)}</div><label class="chkrow"><input type="checkbox" data-sec="plans" data-i="${i}" data-f="best" ${p.best?"checked":""}>${t.l_best}</label><button class="btn bad sm" type="button" data-del="plans" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edRes").innerHTML=S.resellers.map((r,i)=>`<div class="ed"><div class="g">${fld("resellers",i,"nAr",t.l_area,r.nAr)}${fld("resellers",i,"nEn",t.l_areaen,r.nEn)}${fld("resellers",i,"phone",t.l_phone,r.phone,"tel")}</div><button class="btn bad sm" type="button" data-del="resellers" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edNews").innerHTML=S.news.map((n,i)=>`<div class="ed"><div class="g">${fld("news",i,"d",t.l_date,n.d)}${fld("news",i,"ar",t.l_ar,n.ar)}${fld("news",i,"en",t.l_en,n.en)}</div><button class="btn bad sm" type="button" data-del="news" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edContact").innerHTML=`<div class="g">${fld("root",0,"office",t.l_office,S.office,"tel")}${fld("root",0,"manager",t.l_mgr,S.manager,"tel")}</div><div class="field"><label>${t.l_stat}</label><select data-sec="root" data-i="0" data-f="status">${["ok","warn","bad"].map((k,j)=>`<option value="${k}" ${S.status===k?"selected":""}>${t.st[j]}</option>`).join("")}</select></div><div class="g">${fld("root",0,"smAr",t.l_statmsg,(S.statusMsg||{}).ar)}${fld("root",0,"smEn",t.l_statmsgen,(S.statusMsg||{}).en)}</div>`;
