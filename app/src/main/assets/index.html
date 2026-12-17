@@ -53,10 +53,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 <main class="app" id="views">
 <style>
-.hero{text-align:center;color:#fff;border-radius:18px;padding:22px 16px 20px;background:linear-gradient(180deg,rgba(7,22,36,.25),rgba(7,22,36,.72)),url(bg.jpg) center/cover no-repeat,#0d3350;border:1px solid #e8a317;box-shadow:0 6px 18px rgba(8,24,39,.25)}
+.hero{text-align:center;color:#fff;border-radius:18px;padding:22px 16px 20px;background:radial-gradient(circle at 50% 45%,#0f3a66 0,#082240 50%,#030c1a 100%);cursor:pointer;border:1px solid #e8a317;box-shadow:0 6px 18px rgba(8,24,39,.25)}
 .hero{position:relative;overflow:hidden;min-height:270px;display:flex;align-items:center;justify-content:center}
 .hero .heroIn{width:100%}
-.hero #netBg{opacity:.35}
+.hero #netBg{opacity:1}
+.hero.photo{background:linear-gradient(180deg,rgba(7,22,36,.25),rgba(7,22,36,.72)),url(bg.jpg) center/cover no-repeat,#0d3350}
+.hero h2,.hero p{text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .hero #netBg{position:absolute;inset:0;width:100%;height:100%}
 .heroIn{position:relative;z-index:1}
 body{background-image:radial-gradient(circle at 20% 0,rgba(232,163,23,.10),transparent 40%),radial-gradient(circle at 90% 30%,rgba(28,90,133,.14),transparent 45%);background-attachment:fixed}
@@ -363,18 +365,49 @@ renderStatic();
 if(REMOTE_URL){fetch(REMOTE_URL,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(Array.isArray(j.plans)){S=Object.assign(S,j);renderPublic()}}).catch(()=>{})}
 
 (function(){
-const c=document.getElementById("netBg");if(!c)return;const x=c.getContext("2d");
-let W,H,N=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function size(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
- const n=Math.round(W*H/3600);N=[];for(let i=0;i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()<.14?3.2:1.5,g:Math.random()<.14})}
+const c=document.getElementById("netBg");if(!c)return;const x=c.getContext("2d"),hero=c.parentNode;
+const MODES=["globe","mesh","photo"];let mode=0;try{mode=Math.max(0,MODES.indexOf(localStorage.getItem("pg_bg")))}catch(e){}
+let W,H,N=[],G=[],E=[],CK=[],t=0,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function build(){
+ N=[];const n=Math.round(W*H/3600);for(let i=0;i<n;i++)N.push({x:rnd(0,W),y:rnd(0,H),vx:rnd(-.12,.12),vy:rnd(-.12,.12)});
+ G=[];const P=380;for(let i=0;i<P;i++){const y=1-2*(i+.5)/P,r=Math.sqrt(1-y*y),a=i*2.399963;G.push({x:Math.cos(a)*r,y,z:Math.sin(a)*r,hot:i%27===0})}
+ E=[];const hot=G.filter(g=>g.hot);for(let i=0;i<hot.length;i++){E.push([hot[i],hot[(i+3)%hot.length]]);if(i%2)E.push([hot[i],hot[(i+7)%hot.length]])}
+ CK=[];for(const side of[0,1])for(let k=0;k<9;k++){let y=rnd(H*.08,H*.92),px=side?W:0,pts=[[px,y]],d=side?-1:1,len=rnd(.12,.32)*W;let cx=px;
+  for(let j=0;j<3;j++){const seg=len/3;cx+=d*seg*rnd(.6,1.2);pts.push([cx,y]);y+=rnd(-1,1)*H*.07;pts.push([cx+d*seg*.25,y]);cx+=d*seg*.25}
+  CK.push(pts)}
+ M=[];const cols=11,rows=7;for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){const v=r/(rows-1),y=H*(.30+.78*Math.pow(v,1.5)),sc=.45+v*1.15,xx=W/2+(q-(cols-1)/2)*(W/(cols-1))*sc*1.05+rnd(-9,9)*sc;M.push({x:xx,y:y+rnd(-6,6)*sc,r,q,sc,or:Math.random()<.22,ph:rnd(0,6)})}
+}
+let M=[];
+function size(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);build()}
+function glow(px,py,r,col){const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function globe(){
+ const R=Math.min(W*.34,H*.40),cx=W/2,cy=H*.52,a=t*.004,ca=Math.cos(a),sa=Math.sin(a);
+ glow(cx,cy,R*1.5,"rgba(30,110,230,.35)");
+ x.strokeStyle="rgba(150,200,255,.45)";x.lineWidth=1;
+ for(const pts of CK){x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();const e=pts[pts.length-1];x.fillStyle="#bfe0ff";x.beginPath();x.arc(e[0],e[1],2.2,0,7);x.fill()}
+ const pr=g=>{const X=g.x*ca+g.z*sa,Z=-g.x*sa+g.z*ca;return{x:cx+X*R,y:cy-g.y*R,z:Z}};
+ for(const g of G){const q=pr(g);if(q.z<-.15)continue;const al=.15+.75*(q.z+.15)/1.15;x.fillStyle=g.hot?"rgba(255,230,150,"+al+")":"rgba(140,200,255,"+al*.8+")";x.beginPath();x.arc(q.x,q.y,g.hot?2.4:1.3,0,7);x.fill();if(g.hot&&q.z>0)glow(q.x,q.y,11,"rgba(255,210,110,.6)")}
+ x.lineWidth=1.1;
+ for(const[a1,b1]of E){const p1=pr(a1),p2=pr(b1);if(p1.z<0&&p2.z<0)continue;x.strokeStyle="rgba(190,225,255,.55)";x.beginPath();x.moveTo(p1.x,p1.y);
+  const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2,vx=mx-cx,vy=my-cy,k=.28;x.quadraticCurveTo(mx+vx*k,my+vy*k,p2.x,p2.y);x.stroke()}
+}
+function mesh(){
+ glow(W/2,H*.6,W*.7,"rgba(20,90,200,.30)");
+ const at=(r,q)=>M[r*11+q];
+ for(const m of M){const R2=at(m.r,m.q+1),D=m.r<6?at(m.r+1,m.q):null,Dg=(m.r<6&&m.q<10)?at(m.r+1,m.q+1):null;
+  x.lineWidth=.6+m.sc*.9;x.strokeStyle="rgba(90,180,255,"+(.25+.4*m.sc/1.6)+")";
+  for(const o of[m.q<10?R2:null,D,Dg]){if(!o)continue;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(o.x,o.y);x.stroke()}}
+ for(const m of M){const pu=.55+.45*Math.sin(t*.03+m.ph);if(m.or){glow(m.x,m.y,10+m.sc*12*pu,"rgba(255,160,40,.85)");x.fillStyle="#ffd58a"}else x.fillStyle="rgba(190,225,255,.9)";x.beginPath();x.arc(m.x,m.y,1+m.sc*(m.or?2.2:1.2),0,7);x.fill()}
+}
+function photo(){const D=96;for(const a of N){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<D){x.strokeStyle="rgba(120,190,240,"+(1-d/D)*.6+")";x.lineWidth=.9;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+ for(const a of N){x.fillStyle="rgba(200,230,255,.85)";x.beginPath();x.arc(a.x,a.y,1.4,0,7);x.fill()}}
 function frame(){if(c.offsetParent===null){requestAnimationFrame(frame);return}
- x.clearRect(0,0,W,H);const D=96;
- for(const a of N){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
- for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
-  if(d<D){x.strokeStyle="rgba("+((a.g||b.g)?"255,200,80":"120,190,240")+","+(1-d/D)*.95+")";x.lineWidth=1.1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
- for(const a of N){if(a.g){const g=x.createRadialGradient(a.x,a.y,0,a.x,a.y,14);g.addColorStop(0,"rgba(255,210,100,.9)");g.addColorStop(1,"rgba(255,210,100,0)");x.fillStyle=g;x.beginPath();x.arc(a.x,a.y,14,0,7);x.fill()}
-  x.fillStyle=a.g?"#ffe08a":"rgba(190,225,250,.85)";x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill()}
+ t++;x.clearRect(0,0,W,H);const m=MODES[mode];hero.classList.toggle("photo",m==="photo");
+ if(m==="globe")globe();else if(m==="mesh")mesh();else photo();
  if(!still)requestAnimationFrame(frame)}
+hero.addEventListener("click",()=>{mode=(mode+1)%3;try{localStorage.setItem("pg_bg",MODES[mode])}catch(e){}if(still)frame()});
 size();addEventListener("resize",size);frame();
 })();
 </script>
