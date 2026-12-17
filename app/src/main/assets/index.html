@@ -240,10 +240,10 @@ textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem
 /* ===== Defaults for Prime Gold. Admin edits inside the app are saved on the phone and override these. ===== */
 const DEFAULTS={
   brand:{ar:"برايم غولد للإنترنت",en:"PRIME GOLD FOR INTERNET"},
-  office:"+96176312652", manager:"+96171637911",
+  office:"+96176312652", manager:"",
   status:"ok",
   statusMsg:{ar:"لا توجد أعطال معلنة حالياً.",en:"No known faults right now."},
-  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:4,
+  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:5,
   resellers:[{pAr:"حسن زين الدين",pEn:"Hassan Zein El Din",nAr:"الكرك، حوش الأمراء، زحلة، الفرزل، أبلح",nEn:"Karak, Hoch El Oumara, Zahle, Ferzol, Ablah",phone:"+96171637911"},{pAr:"حسان صبرا",pEn:"Hassan Sabra",nAr:"تمنين التحتا، تمنين الفوقا",nEn:"Temnine El Tahta, Temnine El Fawqa",phone:"+9613830795"},{pAr:"محمد الساحلي",pEn:"Mohammad El Sahli",nAr:"عين كفرزبد، قوسايا، كفرزبد، تربل",nEn:"Ain Kfarzabad, Qousaya, Kfarzabad, Terbol",phone:"+96181083496"},{pAr:"علي طليس",pEn:"Ali Tleis",nAr:"علي النهري، حارة الفاكهاني",nEn:"Ali El Nahri, Haret El Fakhani",phone:"+96170773237"}],
   news:[]
 };
@@ -251,7 +251,7 @@ const REMOTE_URL=""; // optional: https link to a settings .json so every custom
 const KEY="pg_cfg",PINKEY="pg_pin";
 const T={ar:{
  a_plans:"الباقات",a_plans_s:"السرعة والسعة والسعر",a_res:"الموزعون",a_res_s:"اعثر على موزع منطقتك",a_support:"طلب دعم",a_support_s:"أرسل المشكلة على واتساب",a_fix:"إصلاح سريع",a_fix_s:"خطوات قبل الاتصال",
- contact_h:"تواصل معنا",office:"المكتب",manager:"المدير",call:"اتصال",wa:"واتساب",news:"أخبار الشبكة",
+ contact_h:"تواصل معنا",office:"المكتب — مصطفى زين الدين",manager:"المدير",call:"اتصال",wa:"واتساب",news:"أخبار الشبكة",
  plans_h:"باقات الإنترنت",plans_s:"الأسعار بالدولار الأمريكي لكل شهر.",upto:"حتى",mbps:"ميغابت/ث",gb:"غيغابايت",per:"شهرياً",sub:"اشترك",best:"الأكثر طلباً",subtxt:"مرحباً، أريد الاشتراك في باقة",
  res_h:"الموزعون",res_s:"اتصل بموزع منطقتك للاشتراك أو التجديد أو الصيانة.",soon:"الرقم قريباً",renew_h:"كيف أجدد اشتراكي؟",renew:["اتصل بموزع منطقتك أو راسله على واتساب.","اذكر اسمك ورقم اشتراكك.","ادفع للموزع واحتفظ بالإيصال.","إذا لم تعد الخدمة خلال ساعة، أرسل طلب دعم."],
  sup_h:"طلب دعم",sup_s:"املأ البيانات وسنجهز رسالة جاهزة لإرسالها على واتساب.",f_name:"الاسم",f_phone:"رقم الهاتف",f_area:"المنطقة / العنوان",f_to:"إرسال إلى",f_type:"نوع المشكلة",f_msg:"تفاصيل (اختياري)",f_make:"جهّز الرسالة",
@@ -269,7 +269,7 @@ const T={ar:{
  bk_h:"نسخ احتياطي ونقل",bk_s:"انسخ الإعدادات لحفظها، أو الصق إعدادات من هاتف آخر ثم اضغط تحميل.",bk_copy:"انسخ الإعدادات",bk_load:"تحميل من النص",bk_ok:"تم التحميل.",bk_err:"النص غير صالح.",reset:"إعادة الضبط",lock:"قفل",reset_ask:"اضغط مرة ثانية للتأكيد"},
 en:{
  a_plans:"Plans",a_plans_s:"Speed, quota and price",a_res:"Resellers",a_res_s:"Find your area reseller",a_support:"Get support",a_support_s:"Send the problem on WhatsApp",a_fix:"Quick fix",a_fix_s:"Steps before you call",
- contact_h:"Contact us",office:"Office",manager:"Manager",call:"Call",wa:"WhatsApp",news:"Network news",
+ contact_h:"Contact us",office:"Office — Mostafa Zein El Dine",manager:"Manager",call:"Call",wa:"WhatsApp",news:"Network news",
  plans_h:"Internet plans",plans_s:"Prices in US dollars per month.",upto:"Up to",mbps:"Mbps",gb:"GB",per:"per month",sub:"Subscribe",best:"Most chosen",subtxt:"Hello, I would like to subscribe to the plan",
  res_h:"Resellers",res_s:"Call your area reseller to subscribe, renew or report a fault.",soon:"Number coming soon",renew_h:"How do I renew?",renew:["Call your area reseller or message them on WhatsApp.","Give your name and subscription number.","Pay the reseller and keep the receipt.","If service does not return within an hour, send a support request."],
  sup_h:"Get support",sup_s:"Fill in your details and we prepare a message to send on WhatsApp.",f_name:"Name",f_phone:"Phone number",f_area:"Area / address",f_to:"Send to",f_type:"Problem type",f_msg:"Details (optional)",f_make:"Prepare message",
@@ -291,7 +291,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const j=JSON.parse(store.get(KEY));return j&&typeof j==="object"?Object.assign(clone(DEFAULTS),j):clone(DEFAULTS)}catch(e){return clone(DEFAULTS)}})();
-if(S.pv!==4){S.plans=clone(DEFAULTS.plans);S.resellers=clone(DEFAULTS.resellers);S.pv=4;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
+if(S.pv!==5){S.plans=clone(DEFAULTS.plans);S.resellers=clone(DEFAULTS.resellers);S.office=DEFAULTS.office;S.manager=DEFAULTS.manager;S.pv=5;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
 let L=store.get("lang")||"ar",unlocked=false,lastMsg="";
 const save=()=>store.set(KEY,JSON.stringify(S));
 const nf=n=>Number(n||0).toLocaleString("en-US");
