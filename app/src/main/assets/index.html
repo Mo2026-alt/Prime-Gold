@@ -521,7 +521,14 @@ const _rs=renderStatic;renderStatic=function(){_rs();render()};
 const _rp=renderPublic;renderPublic=function(){_rp();render()};
 render();
 // remote news/status (edit news.json on GitHub to publish news and outage alerts)
-fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(Array.isArray(j.news)){S.news=j.news}if(j.status){S.status=j.status;if(j.smAr!==undefined)S.smAr=j.smAr;if(j.smEn!==undefined)S.smEn=j.smEn}_rp()}).catch(()=>{});
+window.PGNEWS=null;
+function loadNews(){return fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{window.PGNEWS=j;applyNews()}).catch(()=>{})}
+function applyNews(){const j=window.PGNEWS;if(!j)return;if(Array.isArray(j.news))S.news=j.news;
+ let st=j.status,ar=j.smAr,en=j.smEn;const my=(()=>{try{return localStorage.getItem("myres")||""}catch(e){return ""}})();
+ const a=j.areas&&my&&j.areas[my];if(a&&a.status){st=a.status;ar=a.smAr;en=a.smEn}
+ if(st){S.status=st;S.statusMsg={ar:ar||"",en:en||""}}_rp()}
+window.applyNews=applyNews;
+loadNews();setInterval(loadNews,180000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadNews()});
 })();
 </script>
 
@@ -543,7 +550,7 @@ const hp=document.createElement("div");hp.className="card";hp.id="hmRes";hp.styl
 const home=document.getElementById("v-home");home.insertBefore(hp,document.getElementById("statusCard"));
 const typeIc={fault:"⚠️",offer:"🎁",info:"ℹ️"};
 function resOpts(){return `<option value="">${tr("— اختر —","— choose —")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${esc(nm(r,"p")||nm(r,"n"))} — ${esc(nm(r,"n"))}</option>`).join("")}
-function setRes(val){store.set("myres",val);bridge();draw();homeRender()}
+function setRes(val){store.set("myres",val);bridge();draw();homeRender();try{applyNews()}catch(e){}}
 function homeRender(){hp.style.display=myres()?"none":"";hmRT.textContent=tr("اختر موزعك لتصلك تنبيهات منطقتك","Choose your reseller to get alerts for your area");hmSel.innerHTML=resOpts();hmSel.value=myres();
  window.PGUNSEEN=mine().filter(a=>a.id>seen()).length;try{rerenderTiles()}catch(e){}}
 function draw(){alH.textContent=tr("التنبيهات","Alerts");alS.textContent=tr("أعطال وتحديثات وعروض من الشبكة وموزعك.","Faults, updates and offers from the network and your reseller.");
@@ -614,6 +621,35 @@ const obs=new MutationObserver(()=>{if(tl.querySelector('[data-go="tv"]'))return
  const b=document.createElement("button");b.className="act";b.type="button";b.dataset.go="tv";b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>${tr("التلفاز","TV guide")}</b>`;tl.appendChild(b);
  const c=document.createElement("a");c.className="act";c.href="tel:"+S.office;c.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><b>${tr("اتصل بالمكتب","Call office")}</b>`;c.style.textDecoration="none";c.style.color="inherit";tl.appendChild(c)});
 obs.observe(tl,{childList:true});tl.dispatchEvent(new Event("x"));renderPublic();
+})();
+</script>
+
+<script>
+(function(){
+const tr=(a,e)=>L==="ar"?a:e;
+const c=document.createElement("div");c.className="card sec";c.innerHTML=`<h2 id="stH" style="font-size:1.05rem"></h2><p class="muted" id="stS" style="margin:0"></p>
+<div class="field"><label id="stAL"></label><select id="stArea"></select></div>
+<div class="field"><label id="stTL"></label><select id="stSt"><option value="ok"></option><option value="warn"></option><option value="bad"></option></select></div>
+<div class="field"><label id="stAr"></label><textarea id="stTa" rows="2"></textarea></div><div class="field"><label id="stEn"></label><textarea id="stTe" rows="2"></textarea></div>
+<button class="btn" type="button" id="stGo"></button>
+<div id="stOut" style="display:none;gap:10px;flex-direction:column"><p class="muted" id="stM1" style="margin:0"></p><textarea class="code" id="stJson" rows="6" readonly></textarea>
+<div class="row"><button class="btn alt" type="button" id="stCp"></button><a class="btn alt" target="_blank" rel="noopener" id="stGh" href="https://github.com/Mo2026-alt/Prime-Gold/edit/main/news.json"></a></div>
+<p class="muted" id="stM2" style="margin:0"></p><div class="card" style="background:rgba(232,163,23,.12)"><b id="stPT"></b><div id="stPush" style="white-space:pre-wrap;margin-top:6px"></div></div></div>`;
+const adm=document.getElementById("adminBox");adm.insertBefore(c,adm.querySelector("#bkText").closest(".card"));
+function lab(){stH.textContent=tr("تغيير حالة الشبكة","Change the network status");stS.textContent=tr("غيّر البطاقة في الصفحة الرئيسية لكل الزبائن أو لمنطقة موزع معيّن.","Changes the status card on the Home page for everyone or for one reseller's area.");
+ stAL.textContent=tr("المنطقة","Area");const v=stArea.value;stArea.innerHTML=`<option value="">${tr("كل الشبكة","Whole network")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${esc(nm(r,"p")||nm(r,"n"))}</option>`).join("");stArea.value=v;
+ stTL.textContent=tr("الحالة","Status");[...stSt.options].forEach((o,i)=>o.textContent=[tr("تعمل","Running"),tr("صيانة / بطء","Maintenance / slow"),tr("عطل","Fault")][i]);
+ stAr.textContent=tr("الرسالة بالعربية","Message in Arabic");stEn.textContent=tr("الرسالة بالإنجليزية (اختياري)","Message in English (optional)");stGo.textContent=tr("إنشاء","Generate");stCp.textContent=tr("نسخ","Copy");stGh.textContent=tr("فتح الملف على GitHub","Open file on GitHub")}
+stGo.onclick=async()=>{let cur={};try{cur=await fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json())}catch(e){cur=window.PGNEWS||{}}
+ const o={status:cur.status||"ok",smAr:cur.smAr||"",smEn:cur.smEn||"",news:cur.news||[]};if(cur.areas)o.areas=cur.areas;
+ const v={status:stSt.value,smAr:stTa.value.trim(),smEn:stTe.value.trim()};
+ if(stArea.value){o.areas=o.areas||{};if(v.status==="ok"&&!v.smAr)delete o.areas[stArea.value];else o.areas[stArea.value]=v}else{o.status=v.status;o.smAr=v.smAr;o.smEn=v.smEn}
+ stJson.value=JSON.stringify(o,null,2);stOut.style.display="flex";
+ stM1.textContent=tr("1) انسخ النص وأبدل به كل محتوى ملف news.json على GitHub ثم Commit changes.","1) Copy this text, replace the whole content of news.json on GitHub, then Commit changes.");
+ stM2.textContent=tr("2) ثم أرسل تنبيهاً فورياً من Firebase (Messaging) إلى القناة:","2) Then send an instant alert from Firebase (Messaging) to the topic:");
+ stPT.textContent=(stArea.value?"res_"+stArea.value:"all");stPush.textContent=tr("العنوان: برايم غولد\nالنص: ","Title: Prime Gold\nText: ")+(L==="ar"?(v.smAr||v.smEn):(v.smEn||v.smAr))};
+stCp.onclick=async()=>{const k=await copyText(stJson.value);if(k)stCp.textContent=T[L].copied};
+const _rs=renderStatic;renderStatic=function(){_rs();lab()};lab();
 })();
 </script>
 </body>
