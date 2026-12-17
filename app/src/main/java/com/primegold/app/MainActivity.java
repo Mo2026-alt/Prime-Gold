@@ -14,6 +14,7 @@ import android.webkit.JavascriptInterface;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -46,11 +47,19 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void setPrefs(String reseller, boolean staff, String lang) {
-                SharedPreferences.Editor e = getSharedPreferences("pg", Context.MODE_PRIVATE).edit();
-                e.putString("reseller", reseller == null ? "" : reseller);
-                e.putBoolean("staff", staff);
-                e.putString("lang", lang == null ? "ar" : lang);
-                e.apply();
+                SharedPreferences sp = getSharedPreferences("pg", Context.MODE_PRIVATE);
+                String oldR = sp.getString("reseller", "");
+                boolean oldS = sp.getBoolean("staff", false);
+                String r = reseller == null ? "" : reseller;
+                FirebaseMessaging fm = FirebaseMessaging.getInstance();
+                if (!oldR.equals(r)) {
+                    if (!oldR.isEmpty()) fm.unsubscribeFromTopic("res_" + oldR);
+                    if (!r.isEmpty()) fm.subscribeToTopic("res_" + r);
+                }
+                if (oldS != staff) {
+                    if (staff) fm.subscribeToTopic("staff"); else fm.unsubscribeFromTopic("staff");
+                }
+                sp.edit().putString("reseller", r).putBoolean("staff", staff).putString("lang", lang == null ? "ar" : lang).apply();
             }
             @JavascriptInterface
             public void markSeen(int id) {
@@ -61,7 +70,12 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
         }
-        AlertJob.schedule(this);
+        PgMessagingService.ensureChannel(this);
+        FirebaseMessaging.getInstance().subscribeToTopic("all");
+        try {
+            android.app.job.JobScheduler js = (android.app.job.JobScheduler) getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js != null) js.cancel(4242);
+        } catch (Exception ignored) { }
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {

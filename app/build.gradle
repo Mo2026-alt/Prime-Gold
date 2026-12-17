@@ -1,4 +1,7 @@
-plugins { id 'com.android.application' }
+plugins {
+  id 'com.android.application'
+  id 'com.google.gms.google-services'
+}
 android {
     namespace 'com.primegold.app'
     compileSdk 34
@@ -6,9 +9,13 @@ android {
         applicationId "com.primegold.app"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.5.1')
+    implementation 'com.google.firebase:firebase-messaging'
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "43485373012",
+    "project_id": "prime-gold-44e56",
+    "storage_bucket": "prime-gold-44e56.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:43485373012:android:e142cf1244443966d5c3c1",
+        "android_client_info": {
+          "package_name": "com.primegold.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0MV127Xrdd9speTh1u035FjA5CgVLqlQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
