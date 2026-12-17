@@ -48,19 +48,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 <g transform="translate(0,-40)"><path d="M156 224 L184 120 L220 176 L256 96 L292 176 L328 120 L356 224 Z" fill="url(#pgG)"/>
 <rect x="156" y="232" width="200" height="22" rx="8" fill="url(#pgG)"/></g>
 </svg><span id="brand"></span></div>
+  <button class="pill-btn" id="themeBtn" type="button" aria-label="Card style">🎨</button>
   <button class="pill-btn" id="langBtn" type="button">EN</button>
 </div></header>
 
 <main class="app" id="views">
 <style>
 .hero{text-align:center;color:#fff;border-radius:18px;padding:22px 16px 20px;background:radial-gradient(circle at 50% 45%,#0f3a66 0,#082240 50%,#030c1a 100%);cursor:pointer;border:1px solid #e8a317;box-shadow:0 6px 18px rgba(8,24,39,.25)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,20,34,.62),rgba(6,20,34,.84)),url(bg_all.jpg) 30% center/cover no-repeat,#071624}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,20,34,.12),rgba(6,20,34,.38)),url(bg_all.jpg) 30% center/cover no-repeat,#071624}
 body{background:#071624!important;background-image:none!important}
 .view>h1,.view>h2,.view>p,.view>.muted,.adminlink{color:#e8f0f5}
 .top{background:rgba(8,24,39,.88);backdrop-filter:blur(6px)}
 .nav{background:rgba(255,255,255,.96)}
 .card,.act{background:rgba(255,255,255,.96)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .act{background:rgba(18,41,58,.94)}}
+[data-cards="glass"] .card,[data-cards="glass"] .act,[data-cards="glass"] .nav{background:rgba(10,30,52,.50);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.22);--ink:#fff;--mute:#c6d8e8;--line:rgba(255,255,255,.22);--link:#ffd37a;--bg:rgba(255,255,255,.10);--card:rgba(255,255,255,.12);color:#fff}
+[data-cards="navy"] .card,[data-cards="navy"] .act,[data-cards="navy"] .nav{background:rgba(9,32,56,.93);border-color:#1f4a70;--ink:#f1f6fa;--mute:#a9c0d3;--line:#25496a;--link:#f2b23a;--bg:#0b2640;--card:#10365a;color:#f1f6fa}
+[data-cards="gold"] .card,[data-cards="gold"] .act,[data-cards="gold"] .nav{background:rgba(255,246,222,.95);border-color:#e8c36a;--ink:#3a2600;--mute:#7a5c24;--line:#ecd391;--link:#8a5a00;--bg:#fff;--card:#fffaf0}
+[data-cards="glass"] .status{color:#fff}
 .hero{position:relative;overflow:hidden;min-height:270px;display:flex;align-items:center;justify-content:center}
 .hero .heroIn{width:100%}
 .hero #netBg{opacity:1}
@@ -417,6 +422,11 @@ function frame(){if(c.offsetParent===null){requestAnimationFrame(frame);return}
 hero.addEventListener("click",()=>{mode=(mode+1)%3;try{localStorage.setItem("pg_bg",MODES[mode])}catch(e){}if(still)frame()});
 size();addEventListener("resize",size);frame();
 })();
+
+(function(){const O=["white","glass","navy","gold"],b=document.getElementById("themeBtn");let i=0;
+try{i=Math.max(0,O.indexOf(localStorage.getItem("pg_cards")))}catch(e){}
+function ap(){document.documentElement.dataset.cards=O[i]}
+ap();b.onclick=()=>{i=(i+1)%O.length;try{localStorage.setItem("pg_cards",O[i])}catch(e){}ap()};})();
 </script>
 
 </body>
