@@ -243,7 +243,7 @@ const DEFAULTS={
   office:"+96176312652", manager:"+96171637911",
   status:"ok",
   statusMsg:{ar:"لا توجد أعطال معلنة حالياً.",en:"No known faults right now."},
-  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:1,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:2,
+  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:3,
   resellers:[
     {nAr:"البقاع: عبلا، كرك، فرزل، حوش عمارة",nEn:"Beqaa: Ablah, Karak, Ferzol, Hawsh Omara",phone:"+96181083496"},
     {nAr:"عين كفرزبد",nEn:"Ain Kfarzabad",phone:""}
@@ -294,7 +294,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const j=JSON.parse(store.get(KEY));return j&&typeof j==="object"?Object.assign(clone(DEFAULTS),j):clone(DEFAULTS)}catch(e){return clone(DEFAULTS)}})();
-if(S.pv!==2){S.plans=clone(DEFAULTS.plans);S.pv=2;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
+if(S.pv!==3){S.plans=clone(DEFAULTS.plans);S.pv=3;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
 let L=store.get("lang")||"ar",unlocked=false,lastMsg="";
 const save=()=>store.set(KEY,JSON.stringify(S));
 const nf=n=>Number(n||0).toLocaleString("en-US");
