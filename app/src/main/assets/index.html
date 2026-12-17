@@ -434,6 +434,7 @@ ap();b.onclick=()=>{i=(i+1)%O.length;try{localStorage.setItem("pg_cards",O[i])}c
 
 <style>
 .adminlink{display:none!important}html[data-dev="1"] .adminlink{display:inline-block!important}#alStaffRow{display:none!important}html[data-dev="1"] #alStaffRow{display:flex!important}
+#v-staff{padding-bottom:96px}
 .fab{position:fixed;inset-inline-end:14px;bottom:92px;z-index:7;width:54px;height:54px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4);text-decoration:none}
 .fab svg{width:30px;height:30px;fill:#fff}
 .seg{display:flex;background:rgba(255,255,255,.92);border:1px solid var(--gold);border-radius:999px;padding:3px;gap:3px}
@@ -522,7 +523,8 @@ const _rp=renderPublic;renderPublic=function(){_rp();render()};
 render();
 // remote news/status (edit news.json on GitHub to publish news and outage alerts)
 window.PGNEWS=null;
-function loadNews(){return fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{window.PGNEWS=j;applyNews()}).catch(()=>{})}
+window.PG_API="https://europe-west1-prime-gold-44e56.cloudfunctions.net/api";
+function loadNews(){return fetch(PG_API+"/state",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{window.PGSTATE=j;window.PGNEWS=j;applyNews();try{window.pgAlertsFromState&&pgAlertsFromState(j)}catch(e){}}).catch(()=>fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{window.PGNEWS=j;applyNews()}).catch(()=>{}))}
 function applyNews(){const j=window.PGNEWS;if(!j)return;if(Array.isArray(j.news))S.news=j.news;
  let st=j.status,ar=j.smAr,en=j.smEn;const my=(()=>{try{return localStorage.getItem("myres")||""}catch(e){return ""}})();
  const a=j.areas&&my&&j.areas[my];if(a&&a.status){st=a.status;ar=a.smAr;en=a.smEn}
@@ -558,8 +560,9 @@ function draw(){alH.textContent=tr("التنبيهات","Alerts");alS.textConten
  const l=mine();alList.innerHTML=l.length?l.map(a=>`<article class="card"><div class="muted" style="font-size:.8rem">${typeIc[a.type]||"ℹ️"} ${esc(a.t||"")}${a.to==="all"?"":" · "+(a.to==="resellers"?tr("للموزعين","Resellers"):tr("لمنطقتك","Your area"))}</div><p style="margin:6px 0 0">${esc(L==="en"&&a.en?a.en:(a.ar||a.en))}</p></article>`).join(""):`<p class="muted">${tr("لا توجد تنبيهات حالياً.","No alerts right now.")}</p>`}
 alRes.onchange=()=>setRes(alRes.value);hmSel.onchange=()=>setRes(hmSel.value);
 alStaff.onchange=()=>{store.set("staff",alStaff.checked?"1":"0");bridge();draw();homeRender()};
-function load(){return fetch(AL_URL+"?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{ALERTS=Array.isArray(j.alerts)?j.alerts:[];draw();homeRender()}).catch(()=>{})}
-function opened(){load().then(()=>{const m=Math.max(0,...mine().map(a=>a.id));if(m>seen()){store.set("seenId",String(m));try{window.AndroidApp&&AndroidApp.markSeen(m)}catch(e){}}homeRender()})}
+window.pgAlertsFromState=j=>{if(Array.isArray(j.alerts)&&j.alerts.length){ALERTS=j.alerts;draw();homeRender()}};
+function load(){return fetch(AL_URL+"?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!(window.PGSTATE&&window.PGSTATE.alerts&&window.PGSTATE.alerts.length)){ALERTS=Array.isArray(j.alerts)?j.alerts:[]}else ALERTS=window.PGSTATE.alerts;draw();homeRender()}).catch(()=>{})}
+function opened(){load().then(()=>{const m=Math.max(0,...mine().map(a=>a.id));if(m>seen()){store.set("seenId",String(m));try{m<2e9&&window.AndroidApp&&AndroidApp.markSeen(m)}catch(e){}}homeRender()})}
 const _sh=show;show=function(x){_sh(x);if(x==="alerts")opened()};
 // tiles redraw hook (render() of features script rebuilds tiles)
 window.rerenderTiles=()=>{const b=document.getElementById("tiles3");if(!b)return;const k=b.querySelector('[data-go="alerts"]');if(!k)return;const o=k.querySelector(".bdg");if(o)o.remove();if(window.PGUNSEEN){const s=document.createElement("span");s.className="bdg";s.textContent=window.PGUNSEEN;k.appendChild(s)}};
@@ -591,7 +594,7 @@ const root=document.documentElement;
 const dev=()=>{try{return localStorage.getItem("pg_dev")==="1"}catch(e){return false}};
 const setDev=v=>{try{localStorage.setItem("pg_dev",v?"1":"0")}catch(e){}root.dataset.dev=v?"1":"0"};
 setDev(dev());
-let taps=0,tm;document.querySelector(".top .logo").addEventListener("click",()=>{taps++;clearTimeout(tm);tm=setTimeout(()=>taps=0,4000);if(taps>=7){taps=0;setDev(true);location.hash="admin"}});
+let taps=0,tm;document.querySelector(".top .logo").addEventListener("click",()=>{taps++;clearTimeout(tm);tm=setTimeout(()=>taps=0,4000);if(taps>=7){taps=0;setDev(true);location.hash="staff"}});
 document.addEventListener("click",e=>{if(e.target.closest("#lockBtn"))setTimeout(()=>{setDev(false);location.hash="home"},50)});
 // TV guide
 const main=document.getElementById("views");
@@ -650,6 +653,56 @@ stGo.onclick=async()=>{let cur={};try{cur=await fetch("https://raw.githubusercon
  stPT.textContent=(stArea.value?"res_"+stArea.value:"all");stPush.textContent=tr("العنوان: برايم غولد\nالنص: ","Title: Prime Gold\nText: ")+(L==="ar"?(v.smAr||v.smEn):(v.smEn||v.smAr))};
 stCp.onclick=async()=>{const k=await copyText(stJson.value);if(k)stCp.textContent=T[L].copied};
 const _rs=renderStatic;renderStatic=function(){_rs();lab()};lab();
+})();
+</script>
+
+<script>
+(function(){
+const tr=(a,e)=>L==="ar"?a:e,main=document.getElementById("views"),API=window.PG_API;
+const v=document.createElement("section");v.className="view";v.id="v-staff";v.innerHTML=`<h1 id="sfH" style="font-size:1.25rem"></h1><p class="muted" id="sfS" style="margin:0"></p>
+<div class="card" id="sfSetup" style="display:none;flex-direction:column;gap:10px"><b id="sfSetT"></b><div class="field"><label id="sfSetL" for="sfSetPin"></label><input id="sfSetPin" type="password" inputmode="numeric" autocomplete="off"></div><button class="btn" type="button" id="sfSetGo"></button></div>
+<div class="card" id="sfLogin" style="display:none;flex-direction:column;gap:10px"><div class="field"><label id="sfPL" for="sfPin"></label><input id="sfPin" type="password" inputmode="numeric" autocomplete="off"></div><button class="btn" type="button" id="sfLogGo"></button></div>
+<div id="sfMain" style="display:none;flex-direction:column;gap:14px">
+ <div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="muted" id="sfWho"></div>
+  <div class="field" id="sfAreaF"><label id="sfAL" for="sfArea"></label><select id="sfArea"></select></div>
+  <div class="field"><label id="sfKL" for="sfKind"></label><select id="sfKind"><option value="bad"></option><option value="warn"></option><option value="ok"></option><option value="offer"></option><option value="info"></option></select></div>
+  <div class="field"><label id="sfTaL" for="sfTa"></label><textarea id="sfTa" rows="3"></textarea></div><div class="field"><label id="sfTeL" for="sfTe"></label><textarea id="sfTe" rows="2"></textarea></div>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="sfPush" checked><span id="sfPushL"></span></label>
+  <button class="btn" type="button" id="sfSend"></button><p class="muted" id="sfMsg" style="margin:0"></p></div>
+ <div class="card" id="sfPins" style="display:none;flex-direction:column;gap:10px"><b id="sfPT"></b><div class="field"><select id="sfPWho"></select></div><div class="field"><input id="sfNew" type="password" inputmode="numeric" autocomplete="off"></div><button class="btn alt" type="button" id="sfPGo"></button><p class="muted" id="sfPMsg" style="margin:0"></p></div>
+ <div class="row"><a class="btn alt" href="#admin" id="sfAdm"></a><button class="btn alt" type="button" id="sfOut"></button></div></div>`;
+main.appendChild(v);ALL.push("staff");
+let me=null,pin=store.get("spin")||"",hasOwner=true,online=true;
+const post=(path,b)=>fetch(API+"/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(async r=>({code:r.status,body:await r.json().catch(()=>({}))}));
+const ERR={"wrong PIN":tr("الرقم السري خاطئ","Wrong PIN"),"locked, try later":tr("محاولات كثيرة، انتظر 10 دقائق","Too many tries, wait 10 minutes"),"PIN already used by someone else":tr("الرقم مستعمل لشخص آخر","PIN already used by someone else"),"text required":tr("اكتب الرسالة","Write the message")};
+const em=e=>(ERR[e]||e||tr("تعذّر الاتصال بالخادم","Could not reach the server"));
+function areas(){return `<option value="">${tr("كل الشبكة (كل الزبائن)","Whole network (all customers)")}</option><option value="resellers">${tr("الموزعون فقط","Resellers only")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${tr("زبائن ","Customers of ")}${esc(nm(r,"p")||nm(r,"n"))}</option>`).join("")}
+function draw(){sfH.textContent=tr("لوحة الموزعين","Staff panel");sfS.textContent=tr("غيّر حالة الشبكة وأرسل تنبيهاً فورياً من هنا.","Change the network status and send an instant alert from here.");
+ sfSetT.textContent=tr("الإعداد الأول: أنشئ رقمك السري كمالك","First setup: create your owner PIN");sfSetL.textContent=tr("رقم سري (6 إلى 10 أرقام)","PIN (6 to 10 digits)");sfSetGo.textContent=tr("حفظ","Save");
+ sfPL.textContent=tr("الرقم السري","PIN");sfLogGo.textContent=tr("دخول","Log in");
+ sfWho.textContent=me?(me.role==="owner"?tr("مرحباً — المالك","Signed in — owner"):tr("مرحباً — موزع: ","Signed in — reseller: ")+((S.resellers.find(r=>r.id===me.id)&&(nm(S.resellers.find(r=>r.id===me.id),"p")))||me.id)):"";
+ sfAL.textContent=tr("إلى","To");const av=sfArea.value;sfArea.innerHTML=areas();sfArea.value=av;sfAreaF.style.display=me&&me.role==="reseller"?"none":"";
+ sfKL.textContent=tr("النوع","Type");[...sfKind.options].forEach((o,i)=>o.textContent=[tr("عطل","Fault"),tr("صيانة / بطء","Maintenance / slow"),tr("الشبكة تعمل (إنهاء العطل)","Running (fault fixed)"),tr("عرض","Offer"),tr("معلومة","Info")][i]);
+ sfTaL.textContent=tr("الرسالة بالعربية","Message in Arabic");sfTeL.textContent=tr("الرسالة بالإنجليزية (اختياري)","Message in English (optional)");sfPushL.textContent=tr("أرسل تنبيهاً على هواتف الزبائن","Send a phone notification to customers");sfSend.textContent=tr("إرسال","Send");
+ sfPT.textContent=tr("الأرقام السرية للموزعين","Staff PINs");sfNew.placeholder=tr("رقم سري جديد (4 إلى 10 أرقام)","New PIN (4 to 10 digits)");sfPGo.textContent=tr("حفظ الرقم","Save PIN");
+ const pv=sfPWho.value;sfPWho.innerHTML=`<option value="owner">${tr("المالك","Owner")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${esc(nm(r,"p")||nm(r,"n"))}</option>`).join("");if(pv)sfPWho.value=pv;
+ sfAdm.textContent=tr("إعدادات الباقات والأسعار","Plans & prices settings");sfOut.textContent=tr("خروج","Log out");
+ sfSetup.style.display=online&&!hasOwner?"flex":"none";sfLogin.style.display=online&&hasOwner&&!me?"flex":"none";sfMain.style.display=me?"flex":"none";sfPins.style.display=me&&me.role==="owner"?"flex":"none";
+ if(!online)sfS.textContent=tr("الخادم غير متصل بعد. أكمل الإعداد ثم أعد المحاولة.","The server is not connected yet. Finish the setup, then try again.")}
+async function check(){try{const r=await fetch(API+"/state",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();online=true;hasOwner=j.hasOwner}catch(e){online=false}
+ if(pin&&online){const r=await post("whoami",{pin}).catch(()=>null);me=r&&r.code===200?r.body:null;if(!me){pin="";store.set("spin","")}}draw()}
+sfSetGo.onclick=async()=>{const r=await post("init",{pin:sfSetPin.value}).catch(()=>({body:{}}));if(r.code===200){pin=sfSetPin.value;store.set("spin",pin);hasOwner=true;await check()}else alert(em(r.body.error))};
+sfLogGo.onclick=async()=>{const r=await post("whoami",{pin:sfPin.value}).catch(()=>({body:{}}));if(r.code===200){pin=sfPin.value;store.set("spin",pin);me=r.body;sfPin.value="";draw()}else alert(em(r.body.error))};
+sfOut.onclick=()=>{pin="";me=null;store.set("spin","");draw()};
+sfSend.onclick=async()=>{sfMsg.textContent="…";const r=await post("post",{pin,area:sfArea.value,kind:sfKind.value,ar:sfTa.value,en:sfTe.value,push:sfPush.checked}).catch(()=>({body:{}}));
+ if(r.code===200){sfMsg.textContent=r.body.pushed?tr("تم الإرسال والتنبيه وصل للهواتف ✔","Sent and phones notified ✔"):tr("تم الحفظ (بدون تنبيه)","Saved (no phone notification)");sfTa.value="";sfTe.value="";try{loadNews()}catch(e){}}else sfMsg.textContent=em(r.body.error)};
+sfPGo.onclick=async()=>{const r=await post("setpin",{pin,id:sfPWho.value,newPin:sfNew.value}).catch(()=>({body:{}}));sfPMsg.textContent=r.code===200?tr("تم حفظ الرقم ✔","PIN saved ✔"):em(r.body.error);if(r.code===200){sfNew.value="";if(sfPWho.value==="owner"){pin="";me=null;store.set("spin","");draw()}}};
+// show Staff link beside admin link in dev mode; remove the old manual composers
+const al=document.querySelector(".adminlink");if(al){const a=document.createElement("a");a.className="adminlink";a.href="#staff";a.id="staffLink";a.textContent="🔧";a.style.cssText=al.style.cssText;al.parentNode.insertBefore(a,al)}
+for(const id of["acH","stH"]){const e=document.getElementById(id);if(e)e.closest(".card").remove()}
+const _sh=show;show=function(x){_sh(x);if(x==="staff")check()};
+const _rs=renderStatic;renderStatic=function(){_rs();draw();const a=document.getElementById("staffLink");if(a)a.textContent=tr("لوحة الموزعين","Staff panel")};
+draw();
 })();
 </script>
 </body>
