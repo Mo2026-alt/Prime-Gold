@@ -25,18 +25,42 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0d3350,#081827);color:#fff;border-bottom:3px solid #e8a317}
+.top .pill-btn{background:rgba(255,255,255,.08);color:#ffe08a;border-color:rgba(232,163,23,.6)}
 .top .app{display:flex;align-items:center;gap:12px;height:58px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:1rem;flex:1;min-width:0;letter-spacing:.01em}
 .logo svg{flex:none}.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
 </style>
 <header class="top"><div class="app">
-  <div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12304a"/><path d="M7 13a13 13 0 0 1 18 0M10 17a8.5 8.5 0 0 1 12 0M13 21a4 4 0 0 1 6 0" fill="none" stroke="#f2b23a" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="25" r="1.8" fill="#f2b23a"/></svg><span id="brand"></span></div>
+  <div class="logo"><svg  width="38" height="38" viewBox="0 0 512 512" aria-hidden="true" style="border-radius:22%">
+<defs>
+<linearGradient id="pgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#e8a317"/><stop offset="1" stop-color="#b87400"/></linearGradient>
+<linearGradient id="pgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14405f"/><stop offset="1" stop-color="#081827"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#pgB)"/>
+<g fill="none" stroke="url(#pgG)" stroke-linecap="round" stroke-width="30">
+<path d="M140 336a170 170 0 0 1 232 0"/>
+<path d="M182 376a110 110 0 0 1 148 0"/>
+<path d="M224 414a46 46 0 0 1 64 0"/>
+</g>
+<circle cx="256" cy="450" r="20" fill="url(#pgG)"/>
+<g transform="translate(0,-40)"><path d="M156 224 L184 120 L220 176 L256 96 L292 176 L328 120 L356 224 Z" fill="url(#pgG)"/>
+<rect x="156" y="232" width="200" height="22" rx="8" fill="url(#pgG)"/></g>
+</svg><span id="brand"></span></div>
   <button class="pill-btn" id="langBtn" type="button">EN</button>
 </div></header>
 
 <main class="app" id="views">
+<style>
+.hero{text-align:center;color:#fff;border-radius:18px;padding:22px 16px 20px;background:radial-gradient(circle at 50% 0,#1c5a85 0,#0d3350 45%,#071624 100%);border:1px solid #e8a317;box-shadow:0 6px 18px rgba(8,24,39,.25)}
+.hero svg{display:block;margin:0 auto 10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.hero h2{font-size:1.3rem;background:linear-gradient(90deg,#ffe08a,#e8a317,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
+.hero p{margin:6px 0 0;color:#cfe1ee;font-size:.95rem}
+.plan{border-top:4px solid var(--gold)}
+.btn{box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.nav{border-top:2px solid var(--gold)}
+</style>
 <style>
 .view{display:none;padding-block:18px;flex-direction:column;gap:16px}.view.on{display:flex}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -59,6 +83,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 .adminlink{align-self:center;background:none;border:0;color:var(--mute);cursor:pointer;font-size:.85rem;text-decoration:underline;padding:6px}
 </style>
 <section class="view on" id="v-home" aria-labelledby="h-home">
+  <div class="hero"><svg  width="84" height="84" viewBox="0 0 512 512" aria-hidden="true" style="border-radius:22%">
+<defs>
+<linearGradient id="pgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#e8a317"/><stop offset="1" stop-color="#b87400"/></linearGradient>
+<linearGradient id="pgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14405f"/><stop offset="1" stop-color="#081827"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#pgB)"/>
+<g fill="none" stroke="url(#pgG)" stroke-linecap="round" stroke-width="30">
+<path d="M140 336a170 170 0 0 1 232 0"/>
+<path d="M182 376a110 110 0 0 1 148 0"/>
+<path d="M224 414a46 46 0 0 1 64 0"/>
+</g>
+<circle cx="256" cy="450" r="20" fill="url(#pgG)"/>
+<g transform="translate(0,-40)"><path d="M156 224 L184 120 L220 176 L256 96 L292 176 L328 120 L356 224 Z" fill="url(#pgG)"/>
+<rect x="156" y="232" width="200" height="22" rx="8" fill="url(#pgG)"/></g>
+</svg><h2 id="heroName"></h2><p id="heroTag"></p></div>
   <div class="card status" id="statusCard"><span class="dot"></span><div><h1 id="h-home" style="font-size:1.25rem"></h1><p class="muted" id="statusTxt" style="margin:4px 0 0"></p></div></div>
   <div class="grid2">
     <button class="act" type="button" data-go="plans"><b data-t="a_plans"></b><span class="muted" data-t="a_plans_s"></span></button>
@@ -244,7 +283,7 @@ const nm=(o,k)=>(L==="ar"?o[k+"Ar"]:o[k+"En"])||o[k+"En"]||o[k+"Ar"]||"";
 const planName=p=>nm(p,"n")||(T[L].upto+" "+nf(p.mbps)+" "+T[L].mbps);
 function renderPublic(){
   const t=T[L];
-  $("#brand").textContent=S.brand[L];document.title=S.brand[L];
+  $("#brand").textContent=S.brand[L];$("#heroName").textContent=S.brand[L];$("#heroTag").textContent=L==="ar"?"أسرع إنترنت، أفضل خدمة":"Fast internet, great service";document.title=S.brand[L];
   $("#statusCard").className="card status "+(S.status==="ok"?"":S.status);
   $("#h-home").textContent=t["s_"+S.status];$("#statusTxt").textContent=(S.statusMsg&&S.statusMsg[L])||"";
   const ct=(label,ph)=>ph?`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div class="muted">${label}</div><b class="num">${esc(ph)}</b></div><div class="row" style="flex:none"><a class="btn sm" href="tel:${esc(ph)}">${t.call}</a><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/${digits(ph)}">${t.wa}</a></div></div>`:"";
