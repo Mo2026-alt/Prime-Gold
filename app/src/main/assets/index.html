@@ -54,6 +54,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 <main class="app" id="views">
 <style>
 .hero{text-align:center;color:#fff;border-radius:18px;padding:22px 16px 20px;background:radial-gradient(circle at 50% 0,#1c5a85 0,#0d3350 45%,#071624 100%);border:1px solid #e8a317;box-shadow:0 6px 18px rgba(8,24,39,.25)}
+.hero{position:relative;overflow:hidden;min-height:230px}
+.hero #netBg{position:absolute;inset:0;width:100%;height:100%}
+.heroIn{position:relative;z-index:1}
+body{background-image:radial-gradient(circle at 20% 0,rgba(232,163,23,.10),transparent 40%),radial-gradient(circle at 90% 30%,rgba(28,90,133,.14),transparent 45%);background-attachment:fixed}
 .hero svg{display:block;margin:0 auto 10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
 .hero h2{font-size:1.3rem;background:linear-gradient(90deg,#ffe08a,#e8a317,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
 .hero p{margin:6px 0 0;color:#cfe1ee;font-size:.95rem}
@@ -83,7 +87,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .adminlink{align-self:center;background:none;border:0;color:var(--mute);cursor:pointer;font-size:.85rem;text-decoration:underline;padding:6px}
 </style>
 <section class="view on" id="v-home" aria-labelledby="h-home">
-  <div class="hero"><svg  width="84" height="84" viewBox="0 0 512 512" aria-hidden="true" style="border-radius:22%">
+  <div class="hero"><canvas id="netBg" aria-hidden="true"></canvas><div class="heroIn"><svg  width="84" height="84" viewBox="0 0 512 512" aria-hidden="true" style="border-radius:22%">
 <defs>
 <linearGradient id="pgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#e8a317"/><stop offset="1" stop-color="#b87400"/></linearGradient>
 <linearGradient id="pgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14405f"/><stop offset="1" stop-color="#081827"/></linearGradient>
@@ -97,7 +101,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <circle cx="256" cy="450" r="20" fill="url(#pgG)"/>
 <g transform="translate(0,-40)"><path d="M156 224 L184 120 L220 176 L256 96 L292 176 L328 120 L356 224 Z" fill="url(#pgG)"/>
 <rect x="156" y="232" width="200" height="22" rx="8" fill="url(#pgG)"/></g>
-</svg><h2 id="heroName"></h2><p id="heroTag"></p></div>
+</svg><h2 id="heroName"></h2><p id="heroTag"></p></div></div>
   <div class="card status" id="statusCard"><span class="dot"></span><div><h1 id="h-home" style="font-size:1.25rem"></h1><p class="muted" id="statusTxt" style="margin:4px 0 0"></p></div></div>
   <div class="grid2">
     <button class="act" type="button" data-go="plans"><b data-t="a_plans"></b><span class="muted" data-t="a_plans_s"></span></button>
@@ -355,7 +359,23 @@ $("#bkLoad").onclick=()=>{try{const j=JSON.parse($("#bkText").value);if(!Array.i
 let rArmed=0;$("#resetBtn").onclick=()=>{if(!rArmed){rArmed=1;$("#resetBtn").textContent=T[L].reset_ask;setTimeout(()=>{rArmed=0;$("#resetBtn").textContent=T[L].reset},3000);return}rArmed=0;S=clone(DEFAULTS);save();renderPublic();renderAdmin();$("#resetBtn").textContent=T[L].reset};
 renderStatic();
 if(REMOTE_URL){fetch(REMOTE_URL,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(Array.isArray(j.plans)){S=Object.assign(S,j);renderPublic()}}).catch(()=>{})}
+
+(function(){
+const c=document.getElementById("netBg");if(!c)return;const x=c.getContext("2d");
+let W,H,N=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function size(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+ const n=Math.round(W*H/3600);N=[];for(let i=0;i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()<.14?3.2:1.5,g:Math.random()<.14})}
+function frame(){if(c.offsetParent===null){requestAnimationFrame(frame);return}
+ x.clearRect(0,0,W,H);const D=96;
+ for(const a of N){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+  if(d<D){x.strokeStyle="rgba("+((a.g||b.g)?"255,200,80":"120,190,240")+","+(1-d/D)*.95+")";x.lineWidth=1.1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+ for(const a of N){if(a.g){const g=x.createRadialGradient(a.x,a.y,0,a.x,a.y,14);g.addColorStop(0,"rgba(255,210,100,.9)");g.addColorStop(1,"rgba(255,210,100,0)");x.fillStyle=g;x.beginPath();x.arc(a.x,a.y,14,0,7);x.fill()}
+  x.fillStyle=a.g?"#ffe08a":"rgba(190,225,250,.85)";x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill()}
+ if(!still)requestAnimationFrame(frame)}
+size();addEventListener("resize",size);frame();
+})();
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
 </body>
 </html>
