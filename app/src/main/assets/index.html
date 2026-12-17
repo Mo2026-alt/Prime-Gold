@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0d3350,#081827);color:#fff;border-bottom:3px solid #e8a317}
 .top .pill-btn{background:rgba(255,255,255,.08);color:#ffe08a;border-color:rgba(232,163,23,.6)}
 .top .app{display:flex;align-items:center;gap:12px;height:58px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:1rem;flex:1;min-width:0;letter-spacing:.01em}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:.82rem;flex:1;min-width:0;letter-spacing:0}
 .logo svg{flex:none}.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
 </style>
@@ -243,11 +243,8 @@ const DEFAULTS={
   office:"+96176312652", manager:"+96171637911",
   status:"ok",
   statusMsg:{ar:"لا توجد أعطال معلنة حالياً.",en:"No known faults right now."},
-  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:3,
-  resellers:[
-    {nAr:"البقاع: عبلا، كرك، فرزل، حوش عمارة",nEn:"Beqaa: Ablah, Karak, Ferzol, Hawsh Omara",phone:"+96181083496"},
-    {nAr:"عين كفرزبد",nEn:"Ain Kfarzabad",phone:""}
-  ],
+  plans:[{mbps:8,mbpsMax:0,gb:300,price:25,best:0,nAr:"",nEn:""},{mbps:10,mbpsMax:0,gb:500,price:35,best:0,nAr:"",nEn:""},{mbps:12,mbpsMax:0,gb:500,price:35,best:0,nAr:"ستارت",nEn:"Start"},{mbps:12,mbpsMax:0,gb:600,price:40,best:0,nAr:"",nEn:""},{mbps:14,mbpsMax:0,gb:750,price:50,best:0,nAr:"",nEn:""},{mbps:18,mbpsMax:0,gb:750,price:55,best:0,nAr:"بلاي",nEn:"Play"},{mbps:16,mbpsMax:0,gb:900,price:60,best:0,nAr:"",nEn:""},{mbps:20,mbpsMax:0,gb:900,price:65,best:0,nAr:"برو",nEn:"Pro"},{mbps:15,mbpsMax:50,gb:600,price:45,best:0,nAr:"هوم بلس",nEn:"Home Plus"},{mbps:50,mbpsMax:0,gb:2000,price:115,best:0,nAr:"إنفينيتي",nEn:"Infinite"}],pv:4,
+  resellers:[{pAr:"حسن زين الدين",pEn:"Hassan Zein El Din",nAr:"الكرك، حوش الأمراء، زحلة، الفرزل، أبلح",nEn:"Karak, Hoch El Oumara, Zahle, Ferzol, Ablah",phone:"+96171637911"},{pAr:"حسان صبرا",pEn:"Hassan Sabra",nAr:"تمنين التحتا، تمنين الفوقا",nEn:"Temnine El Tahta, Temnine El Fawqa",phone:"+9613830795"},{pAr:"محمد الساحلي",pEn:"Mohammad El Sahli",nAr:"عين كفرزبد، قوسايا، كفرزبد، تربل",nEn:"Ain Kfarzabad, Qousaya, Kfarzabad, Terbol",phone:"+96181083496"},{pAr:"علي طليس",pEn:"Ali Tleis",nAr:"علي النهري، حارة الفاكهاني",nEn:"Ali El Nahri, Haret El Fakhani",phone:"+96170773237"}],
   news:[]
 };
 const REMOTE_URL=""; // optional: https link to a settings .json so every customer gets your updates
@@ -294,7 +291,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const j=JSON.parse(store.get(KEY));return j&&typeof j==="object"?Object.assign(clone(DEFAULTS),j):clone(DEFAULTS)}catch(e){return clone(DEFAULTS)}})();
-if(S.pv!==3){S.plans=clone(DEFAULTS.plans);S.pv=3;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
+if(S.pv!==4){S.plans=clone(DEFAULTS.plans);S.resellers=clone(DEFAULTS.resellers);S.pv=4;try{store.set(KEY,JSON.stringify(S))}catch(e){}}
 let L=store.get("lang")||"ar",unlocked=false,lastMsg="";
 const save=()=>store.set(KEY,JSON.stringify(S));
 const nf=n=>Number(n||0).toLocaleString("en-US");
@@ -314,10 +311,10 @@ function renderPublic(){
   $("#newsCard").style.display=S.news.length?"":"none";
   $("#newsList").innerHTML=S.news.map(n=>`<li><time>${esc(n.d)}</time><div>${esc(L==="ar"?n.ar||n.en:n.en||n.ar)}</div></li>`).join("");
   $("#planList").innerHTML=S.plans.map(p=>`<article class="card plan${p.best?" best":""}"><div class="spd"><small>${p.mbpsMax>p.mbps?"&nbsp;":t.upto}</small>${spdTxt(p)}<small>${t.mbps}</small></div><div><h3>${esc(planName(p))}${p.best?`<span class="best-tag">${t.best}</span>`:""}</h3><div class="chips"><span class="tag num">${qTxt(p)}</span></div></div><div class="price"><span class="num">$${nf(p.price)}</span><small>${t.per}</small></div><a class="btn${p.best?"":" alt"}" target="_blank" rel="noopener" href="https://wa.me/${digits(S.office)}?text=${encodeURIComponent(t.subtxt+" "+planName(p)+" ($"+nf(p.price)+", "+qTxt(p)+")")}">${t.sub}</a></article>`).join("");
-  $("#resList").innerHTML=S.resellers.map(r=>`<article class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:1.05rem">${esc(nm(r,"n"))}</h3>${r.phone?`<b class="num">${esc(r.phone)}</b><div class="row"><a class="btn sm" href="tel:${esc(r.phone)}">${t.call}</a><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/${digits(r.phone)}">${t.wa}</a></div>`:`<span class="muted">${t.soon}</span>`}</article>`).join("");
+  $("#resList").innerHTML=S.resellers.map(r=>`<article class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:1.05rem">${esc(nm(r,"p")||nm(r,"n"))}</h3>${nm(r,"p")?`<p class="muted" style="margin:0">${esc(nm(r,"n"))}</p>`:""}${r.phone?`<b class="num">${esc(r.phone)}</b><div class="row"><a class="btn sm" href="tel:${esc(r.phone)}">${t.call}</a><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/${digits(r.phone)}">${t.wa}</a></div>`:`<span class="muted">${t.soon}</span>`}</article>`).join("");
   $("#renewList").innerHTML=t.renew.map(x=>`<li>${x}</li>`).join("");
   const toSel=$("#tkTo"),k1=toSel.selectedIndex,tSel=$("#tkType"),k2=tSel.selectedIndex;
-  toSel.innerHTML=`<option value="o">${t.office}</option>`+S.resellers.map((r,i)=>r.phone?`<option value="${i}">${esc(nm(r,"n"))}</option>`:"").join("");toSel.selectedIndex=Math.max(0,Math.min(k1,toSel.options.length-1));
+  toSel.innerHTML=`<option value="o">${t.office}</option>`+S.resellers.map((r,i)=>r.phone?`<option value="${i}">${esc(nm(r,"p")||nm(r,"n"))}</option>`:"").join("");toSel.selectedIndex=Math.max(0,Math.min(k1,toSel.options.length-1));
   tSel.innerHTML=t.types.map((x,i)=>`<option value="${i}">${x}</option>`).join("");tSel.selectedIndex=Math.max(0,k2);
 }
 function renderStatic(){
@@ -358,7 +355,7 @@ $("#lockBtn").onclick=()=>{unlocked=false;lockUI()};
 const fld=(sec,i,f,label,val,type)=>`<div class="field"><label>${label}</label><input type="${type||"text"}" ${type==="number"?'inputmode="decimal" step="any"':""} data-sec="${sec}" data-i="${i}" data-f="${f}" value="${esc(val)}"></div>`;
 function renderAdmin(){const t=T[L];
   $("#edPlans").innerHTML=S.plans.map((p,i)=>`<div class="ed"><div class="g">${fld("plans",i,"mbps",t.l_mbps,p.mbps,"number")}${fld("plans",i,"mbpsMax",L==="ar"?"أعلى سرعة (اختياري)":"Max speed (optional)",p.mbpsMax||0,"number")}${fld("plans",i,"gb",t.l_gb,p.gb,"number")}${fld("plans",i,"price",t.l_price,p.price,"number")}</div><div class="g">${fld("plans",i,"nEn",t.l_nen,p.nEn)}${fld("plans",i,"nAr",t.l_nar,p.nAr)}</div><label class="chkrow"><input type="checkbox" data-sec="plans" data-i="${i}" data-f="best" ${p.best?"checked":""}>${t.l_best}</label><button class="btn bad sm" type="button" data-del="plans" data-i="${i}">${t.del}</button></div>`).join("");
-  $("#edRes").innerHTML=S.resellers.map((r,i)=>`<div class="ed"><div class="g">${fld("resellers",i,"nAr",t.l_area,r.nAr)}${fld("resellers",i,"nEn",t.l_areaen,r.nEn)}${fld("resellers",i,"phone",t.l_phone,r.phone,"tel")}</div><button class="btn bad sm" type="button" data-del="resellers" data-i="${i}">${t.del}</button></div>`).join("");
+  $("#edRes").innerHTML=S.resellers.map((r,i)=>`<div class="ed"><div class="g">${fld("resellers",i,"pAr",L==="ar"?"اسم الموزع بالعربية":"Reseller name (Arabic)",r.pAr)}${fld("resellers",i,"pEn",L==="ar"?"اسم الموزع بالإنجليزية":"Reseller name (English)",r.pEn)}${fld("resellers",i,"nAr",t.l_area,r.nAr)}${fld("resellers",i,"nEn",t.l_areaen,r.nEn)}${fld("resellers",i,"phone",t.l_phone,r.phone,"tel")}</div><button class="btn bad sm" type="button" data-del="resellers" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edNews").innerHTML=S.news.map((n,i)=>`<div class="ed"><div class="g">${fld("news",i,"d",t.l_date,n.d)}${fld("news",i,"ar",t.l_ar,n.ar)}${fld("news",i,"en",t.l_en,n.en)}</div><button class="btn bad sm" type="button" data-del="news" data-i="${i}">${t.del}</button></div>`).join("");
   $("#edContact").innerHTML=`<div class="g">${fld("root",0,"office",t.l_office,S.office,"tel")}${fld("root",0,"manager",t.l_mgr,S.manager,"tel")}</div><div class="field"><label>${t.l_stat}</label><select data-sec="root" data-i="0" data-f="status">${["ok","warn","bad"].map((k,j)=>`<option value="${k}" ${S.status===k?"selected":""}>${t.st[j]}</option>`).join("")}</select></div><div class="g">${fld("root",0,"smAr",t.l_statmsg,(S.statusMsg||{}).ar)}${fld("root",0,"smEn",t.l_statmsgen,(S.statusMsg||{}).en)}</div>`;
   const out=clone(S);$("#bkText").value=JSON.stringify(out,null,1)}
@@ -371,7 +368,7 @@ $("#adminBox").addEventListener("change",e=>{if(e.target.dataset.sec)applyEdit(e
 $("#adminBox").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){S[d.dataset.del].splice(+d.dataset.i,1);save();renderPublic();renderAdmin()}});
 const today=()=>new Date().toISOString().slice(0,10);
 $("#addPlan").onclick=()=>{S.plans.push({mbps:0,gb:0,price:0,best:0,nAr:"",nEn:""});save();renderPublic();renderAdmin()};
-$("#addRes").onclick=()=>{S.resellers.push({nAr:"",nEn:"",phone:""});save();renderPublic();renderAdmin()};
+$("#addRes").onclick=()=>{S.resellers.push({pAr:"",pEn:"",nAr:"",nEn:"",phone:""});save();renderPublic();renderAdmin()};
 $("#addNews").onclick=()=>{S.news.unshift({d:today(),ar:"",en:""});save();renderPublic();renderAdmin()};
 $("#bkCopy").onclick=async()=>{const ok=await copyText($("#bkText").value);$("#bkMsg").style.color="var(--ok)";$("#bkMsg").textContent=ok?T[L].copied:""};
 $("#bkLoad").onclick=()=>{try{const j=JSON.parse($("#bkText").value);if(!Array.isArray(j.plans)||!Array.isArray(j.resellers))throw 0;S=Object.assign(clone(DEFAULTS),j);S.news=S.news||[];save();renderPublic();renderAdmin();$("#bkMsg").style.color="var(--ok)";$("#bkMsg").textContent=T[L].bk_ok}catch(e){$("#bkMsg").style.color="var(--bad)";$("#bkMsg").textContent=T[L].bk_err}};
