@@ -29,6 +29,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top .pill-btn{background:rgba(255,255,255,.08);color:#ffe08a;border-color:rgba(232,163,23,.6)}
 .top .app{display:flex;align-items:center;gap:12px;height:58px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:.82rem;flex:1;min-width:0;letter-spacing:0}
+.ar{animation:arc 1.8s ease-in-out infinite}.a1{animation-delay:0s}.a2{animation-delay:.25s}.a3{animation-delay:.5s}
+.ardot{animation:arc 1.8s ease-in-out infinite}
+@keyframes arc{0%,100%{opacity:.25}40%{opacity:1}}
+.crown{animation:crown 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes crown{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.logo svg{filter:drop-shadow(0 0 6px rgba(242,178,58,.45))}
 .logo svg{flex:none}.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
 </style>
@@ -40,13 +46,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 </defs>
 <rect width="512" height="512" fill="url(#pgB)"/>
 <g fill="none" stroke="url(#pgG)" stroke-linecap="round" stroke-width="30">
-<path d="M140 336a170 170 0 0 1 232 0"/>
-<path d="M182 376a110 110 0 0 1 148 0"/>
-<path d="M224 414a46 46 0 0 1 64 0"/>
+<path class="ar a3" d="M140 336a170 170 0 0 1 232 0"/>
+<path class="ar a2" d="M182 376a110 110 0 0 1 148 0"/>
+<path class="ar a1" d="M224 414a46 46 0 0 1 64 0"/>
 </g>
-<circle cx="256" cy="450" r="20" fill="url(#pgG)"/>
-<g transform="translate(0,-40)"><path d="M156 224 L184 120 L220 176 L256 96 L292 176 L328 120 L356 224 Z" fill="url(#pgG)"/>
-<rect x="156" y="232" width="200" height="22" rx="8" fill="url(#pgG)"/></g>
+<circle class="ardot" cx="256" cy="450" r="20" fill="url(#pgG)"/>
+<g transform="translate(0,-40)"><g class="crown"><path d="M156 224 L184 120 L220 176 L256 96 L292 176 L328 120 L356 224 Z" fill="url(#pgG)"/>
+<rect x="156" y="232" width="200" height="22" rx="8" fill="url(#pgG)"/></g></g>
 </svg><span id="brand"></span></div>
   <button class="pill-btn" id="themeBtn" type="button" aria-label="Card style">🎨</button>
   <button class="pill-btn" id="langBtn" type="button">EN</button>
