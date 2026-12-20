@@ -529,8 +529,8 @@ const _rp=renderPublic;renderPublic=function(){_rp();render()};
 render();
 // remote news/status (edit news.json on GitHub to publish news and outage alerts)
 window.PGNEWS=null;
-window.PG_API="https://europe-west1-prime-gold-44e56.cloudfunctions.net/api";
-function loadNews(){return fetch(PG_API+"/state",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{window.PGSTATE=j;window.PGNEWS=j;applyNews();try{window.pgAlertsFromState&&pgAlertsFromState(j)}catch(e){}}).catch(()=>fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{window.PGNEWS=j;applyNews()}).catch(()=>{}))}
+window.PG_API="";window.pgU=function(r){return PG_API+(PG_API.indexOf("?")<0?"?":"&")+"r="+r};
+function loadNews(){return (PG_API?fetch(pgU("state"),{cache:"no-store"}):Promise.reject(0)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{window.PGSTATE=j;window.PGNEWS=j;applyNews();try{window.pgAlertsFromState&&pgAlertsFromState(j)}catch(e){}}).catch(()=>fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{window.PGNEWS=j;applyNews()}).catch(()=>{}))}
 function applyNews(){const j=window.PGNEWS;if(!j)return;if(Array.isArray(j.news))S.news=j.news;
  let st=j.status,ar=j.smAr,en=j.smEn;const my=(()=>{try{return localStorage.getItem("myres")||""}catch(e){return ""}})();
  const a=j.areas&&my&&j.areas[my];if(a&&a.status){st=a.status;ar=a.smAr;en=a.smEn}
@@ -679,7 +679,7 @@ const v=document.createElement("section");v.className="view";v.id="v-staff";v.in
  <div class="row"><a class="btn alt" href="#admin" id="sfAdm"></a><button class="btn alt" type="button" id="sfOut"></button></div></div>`;
 main.appendChild(v);ALL.push("staff");
 let me=null,pin=store.get("spin")||"",hasOwner=true,online=true;
-const post=(path,b)=>fetch(API+"/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(async r=>({code:r.status,body:await r.json().catch(()=>({}))}));
+const post=(path,b)=>{if(!API)return Promise.reject(0);return fetch(pgU(path),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));return {code:j._code||r.status,body:j}})};
 const ERR={"wrong PIN":tr("الرقم السري خاطئ","Wrong PIN"),"locked, try later":tr("محاولات كثيرة، انتظر 10 دقائق","Too many tries, wait 10 minutes"),"PIN already used by someone else":tr("الرقم مستعمل لشخص آخر","PIN already used by someone else"),"text required":tr("اكتب الرسالة","Write the message")};
 const em=e=>(ERR[e]||e||tr("تعذّر الاتصال بالخادم","Could not reach the server"));
 function areas(){return `<option value="">${tr("كل الشبكة (كل الزبائن)","Whole network (all customers)")}</option><option value="resellers">${tr("الموزعون فقط","Resellers only")}</option>`+S.resellers.filter(r=>r.id).map(r=>`<option value="${esc(r.id)}">${tr("زبائن ","Customers of ")}${esc(nm(r,"p")||nm(r,"n"))}</option>`).join("")}
@@ -695,7 +695,7 @@ function draw(){sfH.textContent=tr("لوحة الموزعين","Staff panel");sf
  sfAdm.textContent=tr("إعدادات الباقات والأسعار","Plans & prices settings");sfOut.textContent=tr("خروج","Log out");
  sfSetup.style.display=online&&!hasOwner?"flex":"none";sfLogin.style.display=online&&hasOwner&&!me?"flex":"none";sfMain.style.display=me?"flex":"none";sfPins.style.display=me&&me.role==="owner"?"flex":"none";
  if(!online)sfS.textContent=tr("الخادم غير متصل بعد. أكمل الإعداد ثم أعد المحاولة.","The server is not connected yet. Finish the setup, then try again.")}
-async function check(){try{const r=await fetch(API+"/state",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();online=true;hasOwner=j.hasOwner}catch(e){online=false}
+async function check(){try{if(!API)throw 0;const r=await fetch(pgU("state"),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();online=true;hasOwner=j.hasOwner}catch(e){online=false}
  if(pin&&online){const r=await post("whoami",{pin}).catch(()=>null);me=r&&r.code===200?r.body:null;if(!me){pin="";store.set("spin","")}}draw()}
 sfSetGo.onclick=async()=>{const r=await post("init",{pin:sfSetPin.value}).catch(()=>({body:{}}));if(r.code===200){pin=sfSetPin.value;store.set("spin",pin);hasOwner=true;await check()}else alert(em(r.body.error))};
 sfLogGo.onclick=async()=>{const r=await post("whoami",{pin:sfPin.value}).catch(()=>({body:{}}));if(r.code===200){pin=sfPin.value;store.set("spin",pin);me=r.body;sfPin.value="";draw()}else alert(em(r.body.error))};
