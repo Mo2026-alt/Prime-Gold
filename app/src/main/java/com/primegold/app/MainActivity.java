@@ -62,6 +62,10 @@ public class MainActivity extends Activity {
                 sp.edit().putString("reseller", r).putBoolean("staff", staff).putString("lang", lang == null ? "ar" : lang).apply();
             }
             @JavascriptInterface
+            public String getToken() {
+                return getSharedPreferences("pg", Context.MODE_PRIVATE).getString("token", "");
+            }
+            @JavascriptInterface
             public void markSeen(int id) {
                 SharedPreferences sp = getSharedPreferences("pg", Context.MODE_PRIVATE);
                 if (id > sp.getInt("last", 0)) sp.edit().putInt("last", id).apply();
@@ -72,6 +76,10 @@ public class MainActivity extends Activity {
         }
         PgMessagingService.ensureChannel(this);
         FirebaseMessaging.getInstance().subscribeToTopic("all");
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
+            if (t.isSuccessful() && t.getResult() != null)
+                getSharedPreferences("pg", Context.MODE_PRIVATE).edit().putString("token", t.getResult()).apply();
+        });
         try {
             android.app.job.JobScheduler js = (android.app.job.JobScheduler) getSystemService(Context.JOB_SCHEDULER_SERVICE);
             if (js != null) js.cancel(4242);

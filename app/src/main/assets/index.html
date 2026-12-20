@@ -706,7 +706,8 @@ sfPGo.onclick=async()=>{const r=await post("setpin",{pin,id:sfPWho.value,newPin:
 // show Staff link beside admin link in dev mode; remove the old manual composers
 const al=document.querySelector(".adminlink");if(al){const a=document.createElement("a");a.className="adminlink";a.href="#staff";a.id="staffLink";a.textContent="🔧";a.style.cssText=al.style.cssText;al.parentNode.insertBefore(a,al)}
 for(const id of["acH","stH"]){const e=document.getElementById(id);if(e)e.closest(".card").remove()}
-const _sh=show;show=function(x){_sh(x);if(x==="staff")check()};
+const _sh=show;show=function(x){_sh(x);if(x==="staff"){check();try{let b=document.getElementById("tokBox");if(!b){b=document.createElement("div");b.id="tokBox";b.className="card";b.style.cssText="margin-top:12px;word-break:break-all;font-size:.72rem";document.getElementById("v-staff").appendChild(b)}
+const t=window.AndroidApp&&AndroidApp.getToken?AndroidApp.getToken():"";b.innerHTML="<b>"+tr("رمز الهاتف (للاختبار)","Phone token (for testing)")+"</b><br>"+(t||tr("غير متوفر بعد - افتح الاتصال بالانترنت وأعد فتح التطبيق","Not ready yet - connect to internet and reopen the app"))}catch(e){}}};
 const _rs=renderStatic;renderStatic=function(){_rs();draw();const a=document.getElementById("staffLink");if(a)a.textContent=tr("لوحة الموزعين","Staff panel")};
 draw();
 })();
