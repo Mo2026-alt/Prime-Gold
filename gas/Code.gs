@@ -41,12 +41,22 @@ function auth_(pin) {
 }
 
 function b64u_(s) { return Utilities.base64EncodeWebSafe(s).replace(/=+$/, ""); }
+function readSa_(raw) {
+  // tolerant reader: works even if the pasted JSON got line breaks or spaces mangled
+  var em = /"client_email"\s*:\s*"([^"]+)"/.exec(raw), pk = /"private_key"\s*:\s*"([^"]*)"/.exec(raw);
+  if (!em || !pk) throw new Error("SA_JSON is missing client_email or private_key");
+  var key = pk[1].replace(/\\n/g, "\n").replace(/\r/g, "");
+  key = key.replace(/-----BEGIN PRIVATE KEY-----\s*/, "-----BEGIN PRIVATE KEY-----\n").replace(/\s*-----END PRIVATE KEY-----/, "\n-----END PRIVATE KEY-----");
+  var body = key.replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "");
+  key = "-----BEGIN PRIVATE KEY-----\n" + body.match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----\n";
+  return { client_email: em[1], private_key: key };
+}
 function token_() {
   var c = CacheService.getScriptCache(), t = c.get("fcm_tok");
   if (t) return t;
   var raw = P_().getProperty("SA_JSON");
   if (!raw) return null;
-  var sa = JSON.parse(raw), now = Math.floor(Date.now() / 1000);
+  var sa = readSa_(raw), now = Math.floor(Date.now() / 1000);
   var head = b64u_(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   var claim = b64u_(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
   var sig = Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(head + "." + claim, sa.private_key)).replace(/=+$/, "");
