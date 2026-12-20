@@ -15,7 +15,14 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: chmod +x gradlew
+      - name: Fixed signing key (from repository secrets)
+        env:
+          PG_KS: ${{ secrets.PG_KS }}
+        run: |
+          if [ -n "$PG_KS" ]; then echo "$PG_KS" | base64 -d > "$RUNNER_TEMP/pg.jks"; echo "PG_KS_PATH=$RUNNER_TEMP/pg.jks" >> $GITHUB_ENV; fi
       - run: ./gradlew assembleDebug --no-daemon
+        env:
+          PG_KS_PASS: ${{ secrets.PG_KS_PASS }}
       - uses: actions/upload-artifact@v4
         with:
           name: PrimeGold-APK

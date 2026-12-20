@@ -12,7 +12,16 @@ android {
         versionCode 2
         versionName "1.1"
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        pg {
+            def ks = System.getenv("PG_KS_PATH")
+            if (ks) { storeFile file(ks); storePassword System.getenv("PG_KS_PASS"); keyAlias "pg"; keyPassword System.getenv("PG_KS_PASS") }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+        debug { if (System.getenv("PG_KS_PATH")) signingConfig signingConfigs.pg }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies {
