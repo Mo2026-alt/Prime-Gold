@@ -529,7 +529,7 @@ const _rp=renderPublic;renderPublic=function(){_rp();render()};
 render();
 // remote news/status (edit news.json on GitHub to publish news and outage alerts)
 window.PGNEWS=null;
-window.PG_API="";window.pgU=function(r){return PG_API+(PG_API.indexOf("?")<0?"?":"&")+"r="+r};
+window.PG_API="https://script.google.com/macros/s/AKfycbyi2RsvU8KNOLk0C5IDBtR6fiA8kwMlfois5FeLPnMDwiMrz_bX0herYCtH53_KbdzPLA/exec";window.pgU=function(r){return PG_API+(PG_API.indexOf("?")<0?"?":"&")+"r="+r};
 function loadNews(){return (PG_API?fetch(pgU("state"),{cache:"no-store"}):Promise.reject(0)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{window.PGSTATE=j;window.PGNEWS=j;applyNews();try{window.pgAlertsFromState&&pgAlertsFromState(j)}catch(e){}}).catch(()=>fetch("https://raw.githubusercontent.com/Mo2026-alt/Prime-Gold/main/news.json?r="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{window.PGNEWS=j;applyNews()}).catch(()=>{}))}
 function applyNews(){const j=window.PGNEWS;if(!j)return;if(Array.isArray(j.news))S.news=j.news;
  let st=j.status,ar=j.smAr,en=j.smEn;const my=(()=>{try{return localStorage.getItem("myres")||""}catch(e){return ""}})();
