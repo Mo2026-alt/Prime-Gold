@@ -56,16 +56,19 @@ function token_() {
   c.put("fcm_tok", j.access_token, 3000);
   return j.access_token;
 }
+var LAST_ERR = "";
 function push_(topic, body) {
+  LAST_ERR = "";
   try {
     var t = token_();
-    if (!t) return false;
+    if (!t) { LAST_ERR = P_().getProperty("SA_JSON") ? "could not get access token (check SA_JSON content)" : "SA_JSON property is missing"; return false; }
     var r = UrlFetchApp.fetch("https://fcm.googleapis.com/v1/projects/" + PROJECT_ID + "/messages:send", {
       method: "post", contentType: "application/json", headers: { Authorization: "Bearer " + t }, muteHttpExceptions: true,
       payload: JSON.stringify({ message: { topic: topic, notification: { title: "Prime Gold", body: body }, android: { priority: "high", notification: { channel_id: "pg_alerts" } } } })
     });
+    if (r.getResponseCode() !== 200) LAST_ERR = "FCM " + r.getResponseCode() + ": " + r.getContentText().slice(0, 400);
     return r.getResponseCode() === 200;
-  } catch (e) { return false; }
+  } catch (e) { LAST_ERR = "exception: " + e; return false; }
 }
 
 var handlers = {
@@ -125,7 +128,7 @@ var handlers = {
     set_("alerts", al.slice(0, 60));
     var pushed = false;
     if (b.push !== false) pushed = push_(area === "" ? "all" : area === "resellers" ? "staff" : "res_" + area, ar || en);
-    return { code: 200, body: { ok: true, pushed: pushed } };
+    return { code: 200, body: { ok: true, pushed: pushed, pushError: pushed ? "" : LAST_ERR } };
   }
 };
 
@@ -148,4 +151,4 @@ function doPost(e) {
 }
 
 /** Run once from the editor to test push: Run > testPush */
-function testPush() { Logger.log(push_("all", "Test from Prime Gold")); }
+function testPush() { var ok = push_("all", "Test from Prime Gold"); Logger.log("RESULT: " + ok + " | " + LAST_ERR); }
